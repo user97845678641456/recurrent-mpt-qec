@@ -1,0 +1,27 @@
+{
+  "mpt": {
+    "frames": 41298,
+    "failures": 1000,
+    "rate": 0.0242142476633251
+  },
+  "relay_bp": {
+    "frames": 21046,
+    "failures": 1000,
+    "rate": 0.047514967214672625
+  },
+  "spa_cs8": {
+    "frames": 16031,
+    "failures": 1000,
+    "rate": 0.062379140415445074
+  },
+  "spa_cs60": {
+    "frames": 18460,
+    "failures": 1000,
+    "rate": 0.05417118093174431
+  },
+  "tesseract": {
+    "frames": 27891,
+    "failures": 1000,
+    "rate": 0.03585385966799326
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "shots": 50000,
+  "noise": 0.005,
+  "rounds": 12,
+  "no_recurrence_fail": 3713,
+  "recurrent_fail": 2549,
+  "no_recurrence_validation_bce": 1.7489879619363502,
+  "recurrent_validation_bce": 1.5170099457442734,
+  "recurrent_only_success": 2084,
+  "no_recurrence_only_success": 920,
+  "paired_p": 1.5870854959501984e-102
+}

@@ -16,98 +16,308 @@
 {\LARGE\bfseries 面向多轮含噪测量的循环交叉注意力\\[0.25em]与有序统计融合量子纠错解码}\par
 \vspace{0.7em}{\large 钟路安}\par
 西安交通大学数学与统计学院\par
-\vspace{0.35em}{\small AI for Science 项目技术报告\quad 2026年11月26日}
+\vspace{0.35em}{\small AI for Science 项目技术报告\quad 2026年11月28日}
 \par\vspace{0.4em}{\small 项目代码：\url{https://github.com/user97845678641456/recurrent-mpt-qec}}
 \end{center}
 \vspace{0.5em}
 \FloatBarrier\section*{摘要}
 
-多轮量子纠错测量同时包含数据故障和测量故障的信息。本项目用循环交叉注意力网络整合历轮检测事件，为电路故障输出软信息，再用有序统计译码（CS8）构造符合测量记录的恢复。在物理噪声强度 \texttt{p=0.005} 下，BB72 和 BB144 的逻辑块失败率分别为 7.244\%（50,000 帧）和 2.351\%（45,000 帧）。在各自的 3,000 帧配对比较中，两种模型均低于所测 Relay-BP 和 Sum-Product BP＋OSD 配置的失败率。与 Tesseract short-beam 相比，BB72 的差异有统计证据，BB144 在当前样本量下表现接近。
+量子计算机需要在运算期间保护存储中的量子信息。硬件反复读取辅助量子比特，产生一串反映故障的二进制记录。读数本身也可能出错，因此需要经典解码器综合多轮记录，判断应如何修正逻辑信息。本项目为双变量自行车码（BB 码）设计了一套经典解码器。循环交叉注意力网络（MPT）逐轮更新内部状态，并估计各个电路故障的可能性。有序统计译码的组合搜索（CS8）利用这些估计，选出与测量记录一致的恢复方案。
 
 
-\FloatBarrier\section{科学问题}
+我们分别训练 BB72 和 BB144 解码器至 4000 万和 1 亿样本，并在四档电路噪声下评估逻辑块失败率。与 Tesseract short-beam 比较时，BB72 在四档噪声下的观测失败率均较低。BB144 在逐档匹配的相同测试帧上也均较低。在物理噪声参数为 0.5\% 时，BB144 的失败率为 2.042\%，Tesseract short-beam 为 2.305\%，相对少失败 11.4\%。在最低的实测噪声档 0.3\% 时，两者分别失败 980 次和 1000 次，表现接近。
 
-量子存储通过反复测量稳定子检查数据状态。测量本身也会出错，一次读数翻转可以改变相邻轮次的检测事件。解码器因此需要联合考虑多个时间点。BB 码的稀疏校验可约束信息交换，但同一个电路故障也可能同时触发多个探测器。我们研究能否把这两类结构用于跨轮推断，并在统一的电路和测试帧上比较最终逻辑失败率。
+
+\FloatBarrier\section{应用背景与科学问题}
+
+\subsection{为什么量子计算需要纠错}
+
+用经典计算机模拟分子或材料时，随着系统变大，完整描述其量子状态所需的计算资源会迅速增长。量子计算机用可控的量子系统处理量子信息，因此有望为某些分子和材料模拟问题提供新的计算方法。要执行这类任务，设备需要在许多次操作之间持续保存量子状态。环境扰动、量子门误差和读出误差都会破坏这段计算。量子纠错的任务，是用有噪声的物理量子比特和操作，维持足够可靠的逻辑量子比特。\href{https://quantum.cloud.ibm.com/learning/en/courses/utility-scale-quantum-computing/quantum-simulation}{IBM Quantum Learning：量子模拟}
+
+
+规模化量子纠错需要同时满足三项要求。
+
+
+\textbf{规模与码率。} 若用 \(n\) 个数据量子比特保护 \(k\) 个逻辑量子比特，码率为 \(R=k/n\)。更高码率意味着保护相同数量的逻辑量子比特时，可以使用更少的数据量子比特。实际设备还需要校验辅助比特、控制线路与相应的硬件连接。
+
+
+\textbf{纠错正确率。} 解码器必须尽量降低恢复后的逻辑错误。本文以一次完整测量窗口为单位，只要被跟踪的逻辑观测量中有一项恢复错误，就记作一次逻辑块失败。
+
+
+\textbf{纠错速度。} 量子设备持续产生校验记录，经典解码器要以足够的吞吐处理这些记录，避免积压。依赖恢复结果的控制操作还需要满足端到端延迟预算。以 Google 的超导表面码实验为例，校验周期为 1.1 微秒，距离 5 的实时解码平均延迟为 63 微秒。两项时间分别描述记录生成的节奏和结果返回的时间，具体预算取决于硬件与控制流程。\href{https://www.nature.com/articles/s41586-024-08449-y}{超导量子纠错实验}
+
+
+\subsection{量子比特怎么存信息，噪声会改变什么}
+
+一个经典比特取值为 \(0\) 或 \(1\)。一个量子比特（qubit）可以处在两个基态的叠加中。以最常用的读出基为例，两个基态记作 \(\lvert0\rangle,\lvert1\rangle\)，一个纯态写为
+
+
+\[
+\lvert\psi\rangle=\alpha\lvert0\rangle+\beta\lvert1\rangle,\qquad
+|\alpha|^2+|\beta|^2=1 .
+\]
+
+在这组基中测量，得到 \(0\) 或 \(1\) 的概率分别是 \(|\alpha|^2\) 和 \(|\beta|^2\)。两个幅度的相对相位也携带量子信息，会影响后续干涉。若噪声造成一次 \(X\) 错误，两个基态互换，对叠加态的作用是
+
+
+\[
+X\lvert0\rangle=\lvert1\rangle,\qquad X\lvert1\rangle=\lvert0\rangle,\qquad
+X\lvert\psi\rangle=\beta\lvert0\rangle+\alpha\lvert1\rangle .
+\]
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=.35\textheight,keepaspectratio]{figures/paper/background_qubit_x.pdf}\caption{实振幅平面上的单量子比特。横、纵坐标分别是两个基态的振幅。a，初态的坐标为 1/2 和 √3/2。b，X 错误交换两个振幅，测量得到 0 的概率从 1/4 变为 3/4。}\end{figure}
+
+\(X\) 错误只是一个直观例子。相位错误也会改变状态，即使它在这一读出基下没有改变 \(0\) 和 \(1\) 的概率。纠错时，需要保留未知量子态的幅度和相位。为此，设备把一个逻辑量子态编码进多个物理量子比特，再用辅助量子比特测量特定校验的结果。经典解码器接收这些校验结果，推断应如何修正逻辑信息。\href{https://quantum.cloud.ibm.com/learning/en/courses/utility-scale-quantum-computing/bits-gates-and-circuits}{IBM Quantum Learning：量子比特与 Pauli 门}
+
+
+\subsection{从稀疏校验到 BB 码}
+
+先看一个二进制奇偶校验。若某条校验要求三个比特的异或为零，那么把这三个位置标为 \(1\)、其余位置标为 \(0\)，就得到校验矩阵的一行。低密度奇偶校验（LDPC）码使用稀疏的校验矩阵，每条校验只涉及少数位置，每个位置也只参与少数校验。这种结构限制了每次局部运算需要访问的数据量，也使许多局部更新可以并行执行。
+
+
+校验矩阵还可以画成 \textbf{Tanner 图}。一侧是变量节点 \(v_j\)，另一侧是校验节点 \(c_i\)。矩阵元素等于 \(1\) 时就画一条边。同一校验节点连接的所有变量，一起决定这条校验的结果。图中的连边因此给出了解码算法交换局部信息的位置。
+
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=.35\textheight,keepaspectratio]{figures/paper/background_tanner.pdf}\caption{校验矩阵与 Tanner 图。a，两条校验约束三个变量，矩阵与图逐项对应。b，扩大到 n 个变量后，LDPC 仍保持稀疏连接。省略号代表未画出的节点和边。}\end{figure}
+
+量子 LDPC 将稀疏校验用于量子态保护。本文研究的是 IBM 团队 Bravyi 等于 2024 年在 Nature 发表的双变量自行车码（Bivariate Bicycle code，简称 BB 码）。这类码受到关注，是因为它能用较少的数据量子比特保护多个逻辑量子比特，同时具备稀疏校验和低深度校验测量电路。本文的 BB72 与 BB144 分别以 72 和 144 个数据量子比特编码 12 个逻辑量子比特。我们为这两套公开测量电路设计并训练经典解码器。\href{https://www.nature.com/articles/s41586-024-07107-7}{Bravyi 等，Nature 627，778--782（2024）}
+
+
+\subsection{解码器如何从校验结果推断故障}
+
+用一个二进制模型可以看清解码问题。设 \(X\) 是满足校验的二进制数据向量，\(E\) 是翻转位置向量，\(H_0\) 是上面 Tanner 图对应的校验矩阵。校验电路测量这些约束是否被违反。在理想读出下，观测到的校验偏差向量 \(S\) 称为综合征（syndrome）。所有加法和乘法按模 2 计算：
+
+
+\[
+H_0X=0,\qquad S=H_0(X+E)=H_0X+H_0E=H_0E.
+\]
+
+例如按图中的两条校验，翻转中间一个变量，或同时翻转两端变量，都产生 \(S=(1,1)^{\mathsf T}\)。所以相同的综合征可以对应多组错误。信道的噪声参数 \(p\) 提供额外线索。若每个位置独立以概率 \(p\) 翻转，则某个候选错误的先验为
+
+
+\[
+\Pr(E=e\mid p)=p^{\operatorname{wt}(e)}(1-p)^{n-\operatorname{wt}(e)}.
+\]
+
+当 \(p\) 很小，这个例子里的单次翻转通常比两次翻转更可信。对于量子码，最终要保护的是逻辑信息。只要恢复与实际错误的差异没有造成逻辑翻转，恢复就成功。纠错码设计决定能获得哪些校验信息，解码算法要利用这些信息快速选出可靠的恢复。
+
+
+上面的 \(X\) 是解释奇偶约束的二进制向量。实际量子电路测量的是稳定子校验，并且校验读数本身也可能出错。连续三轮读到 \(0,1,0\)，有可能是中间那次读出翻转。比较相邻轮次的变化以及其他校验是否同时变化，有助于定位故障。因此，实际解码会把多轮读数变成检测事件，并用电路级矩阵描述门与读出故障如何产生这些事件。第 2 节用 \(H\) 表示该电路级矩阵，用 \(H_X,H_Z\) 表示量子码的两类校验矩阵。
+
+
+本文训练循环 MPT 从多轮检测事件估计各个电路故障的置信度，再由 CS8 选出满足校验的恢复。我们在统一的 BB72 和 BB144 电路仿真中对比逻辑块失败率。
 
 
 \FloatBarrier\section{方法}
 
 \subsection{测量记录和电路故障}
 
-BB72 和 BB144 分别采用 \texttt{[[72,12,6]]} 与 \texttt{[[144,12,12]]} 码，模拟 6 或 12 轮有噪声测量。码构造来自 Bravyi 等，测量调度与逻辑算子采用 Blue 等的公开实现。Stim 将电路转换为探测器误差模型。每个故障列记录它能翻转的探测器和逻辑观测量，分别写入矩阵 \(H\) 和 \(L\)。译码搜索使用与本文逻辑观测量相对应的单类探测器矩阵，网络输入保留两类探测器。所有矩阵方程在 \(\mathbb F_2\) 上计算。
+BB72 和 BB144 分别采用 \texttt{[[72,12,6]]} 与 \texttt{[[144,12,12]]} 码，模拟 6 或 12 轮有噪声测量。码构造来自 Bravyi 等，测量调度与逻辑算子采用 Blue 等的公开实现。Stim 将电路转换为探测器误差模型。每个故障列记录它能翻转的探测器和逻辑观测量，分别写入矩阵 \(H\) 和 \(L\)。译码搜索使用与本文逻辑观测量相对应的单类探测器矩阵，网络输入保留两类探测器。检测事件和逻辑翻转满足 \(s=He\)、\(\ell=Le\)，两式在 \(\mathbb F_2\) 上计算。
 
 
-\begin{figure}[htbp]\centering\includegraphics[width=\linewidth,height=.32\textheight,keepaspectratio]{figures/syndrome_time_history.pdf}\caption{稳定子读数的轮间差分形成检测事件。}\end{figure}
+\begin{figure}[H]\centering\includegraphics[width=89mm,height=.35\textheight,keepaspectratio]{figures/paper/syndrome_history.pdf}\caption{同一项校验的两种故障示例。a，数据故障使校验值持续改变。b，单次读出错误在相邻两个时间点留下检测事件。}\end{figure}
 
-\subsection{循环 MPT 与共同故障连边}
+\subsection{输入预处理与循环 MPT}
 
-每帧为每个检查位置提供当前检测事件、累计异或、有效标记和末帧标记。线性网络将这四个量嵌入 96 维，加入噪声条件后，与上一帧的隐变量一起进入当前帧的 MPT。BB72 每帧使用 4 块，BB144 使用 6 块，均为四头注意力。同一窗口内，所有帧共享网络权重。
-
-
-\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=.32\textheight,keepaspectratio]{figures/model_01_recurrence.pdf}\caption{历轮测量通过隐变量传递。T 表示末帧下标，BB72 取 6，BB144 取 12。}\end{figure}
-
-MPT 使用码的校验矩阵限制交叉注意力的连接。我们另从完整探测器误差模型构造同帧共同故障连边。设 \(D_t\) 是完整探测矩阵中属于第 \(t\) 帧的行，\(D_tD_t^\top\) 的非对角元素统计两个探测器共享的故障列数。去掉对角项并归一化后得到 \(A_t\)。对当前帧嵌入 \(X_t\)，模型加入 \(A_t X_t\) 的可训练线性投影，让可能被同一故障触发的检查位置直接交换信息。
+\textbf{从测量记录到嵌入。} 前一幅检测事件图展示了相邻读数如何转成检测事件。以图中的单次读出错误为例，异常读数出现和恢复时各产生一个事件。当前事件通道保留这两次变化的位置，累计异或通道则在第一次变化时翻到 1，在第二次变化时翻回 0。这样，每帧同时保留本轮发生了什么，以及截至本轮一共发生了奇数次还是偶数次变化。
 
 
-\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=.32\textheight,keepaspectratio]{figures/model_02_mpt_layer.pdf}\caption{单块 MPT 在隐变量 V 与 C 之间进行两次掩码交叉注意力。}\end{figure}
+记 \(d_{ti}\in\{0,1\}\) 为第 \(t\) 帧第 \(i\) 个检测事件，\(T\) 为末帧下标。有效标记在固定长度实验中恒为 1，末帧标记用于区分最后一帧。将每个位置的四个输入通道送入同一个嵌入网络，得到每帧的特征矩阵 \(X_t\)。
+
+
+\[
+x_{ti}=\bigl(\textstyle\bigoplus_{u=0}^{t}d_{ui},\ d_{ti},\ 1,\ \mathbf 1[t=T]\bigr),
+\qquad X_{ti}=\operatorname{MLP}_{4\to96\to96}(x_{ti}),
+\qquad X_t\in\mathbb R^{n\times96}.
+\]
+
+\textbf{用共同故障混合嵌入。} 下图左侧的蓝色故障 \(f_1\) 可以同时翻转 \(d_1,d_2,d_3\)，在右侧投影成三角形。橙色故障 \(f_2\) 只给 \(d_3,d_4\) 之间增加一条边。因而 \(B\) 的第一行为 \((0,1,1,0)\)。按图底部的归一化公式，探测器 \(d_1\) 从 \(d_2,d_3\) 各接收一半的特征，经线性变换后加回自己的嵌入。
+
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=.35\textheight,keepaspectratio]{figures/paper/shared_fault_projection.pdf}\caption{共同故障图及第一个探测器的嵌入更新。左图给出故障与探测器的对应关系，右图给出探测器之间的边及其计数矩阵。}\end{figure}
+
+对于第 \(t\) 帧，记完整探测器误差模型在该帧的行切片为 \(D_t\in\{0,1\}^{n\times m_f}\)，其中 \(m_f\) 是故障列数。对共同故障计数并归一化后，发布模型采用统一的投影 \(W\)：
+
+
+\[
+B_{t,ij}=\mathbf 1[i\ne j]\sum_{f=1}^{m_f}D_{t,if}D_{t,jf},
+\qquad A_{t,ij}=\frac{B_{t,ij}}{\max(1,\sum_k B_{t,ik})},
+\qquad \widetilde X_t=X_t+A_tX_tW .
+\]
+
+\textbf{跨帧循环。} 在下图左侧沿主干从下向上读。当前帧先完成嵌入与共同故障聚合，再将 \(\widetilde X_t\) 加到 \(C\) 路输入。右侧蓝色回箭头传回上一帧的两组隐变量 \(V_{t-1},C_{t-1}\)。两路分别加上可学习的节点嵌入 \(U_V,U_C\) 以及由物理噪声强度 \(p\) 生成的条件向量：
+
+
+\[
+\begin{aligned}
+(b_V,b_C)&=W_p[\operatorname{logit}(p)-\operatorname{logit}(0.003)],\\
+(V_t,C_t)&=\mathcal T_\theta\left(
+\frac{V_{t-1}+U_V+b_V}{\sqrt{2}},
+\frac{C_{t-1}+\widetilde X_t+U_C+b_C}{\sqrt{2}}
+\right),\qquad V_{-1}=C_{-1}=0 .
+\end{aligned}
+\]
+
+BB144 的第 0 帧先从零状态更新一次，蓝线旁的 \(\times12\) 表示余下 12 帧沿同一路径更新，所以共处理 13 帧。BB72 按同样方式处理 7 帧。所有时间步共享 \(\mathcal T_\theta\) 的参数。左侧绿色支路保存每一帧的 \(C_t\)，用于第 2.3 节的局部特征。主干向上把末帧的 \(V_T,C_T\) 送入同一个输出头，提供全局特征。
+
+
+\begin{figure}[H]\centering\includegraphics[width=.485\linewidth]{figures/paper/architecture_vertical_preview.pdf}\hfill\includegraphics[width=.485\linewidth]{figures/paper/crossmpt_tanner.pdf}\caption{循环 MPT 与单块结构。左图给出完整的 BB144 循环和输出路径。右图展开一个 CrossMPT 块，并用 Tanner 图解释可见范围。}\end{figure}
+
+\textbf{单帧内的交叉注意力。} 看并排图右侧的上半部分。一个块先用 \(V\) 查询 \(C\)，得到 \(V^+\)。随后用 \(C\) 查询更新后的 \(V^+\)，得到 \(C^+\)。两路各经过四头掩码交叉注意力与逐位置前馈网络，最后一起进入下一块。BB72 每帧串联 4 块，BB144 每帧串联 6 块。图右侧下半部分说明掩码的来源。令 \(H_{\rm CSS}=[H_Z;H_X]\)，则 \(C\) 查询 \(V\) 时用 \(M=1-H_{\rm CSS}\)，反向用 \(M^{\mathsf T}\)。因此有边的查询与键才允许交互。
+
+
+\textbf{连边消融的变体。} 令 \(\tau_i\) 为探测器的校验类型，\(S_{ij}=\mathbf 1[\tau_i=\tau_j]\)。分类连边在归一化之后拆分两类边，两类边共享原来的归一化分母。下式给出另外两个变体，统一连边对应上文的 \(\widetilde X_t\)。符号 \(\odot\) 表示逐元素乘法。
+
+
+\[
+\begin{aligned}
+A_t^{\mathrm{same}}&=A_t\odot S, & A_t^{\mathrm{cross}}&=A_t\odot(1-S),\\
+\widetilde X_t^{\mathrm{none}}&=X_t,\\
+\widetilde X_t^{\mathrm{typed}}&=X_t+A_t^{\mathrm{same}}X_tW_{\mathrm{same}}
+                                      +A_t^{\mathrm{cross}}X_tW_{\mathrm{cross}} .
+\end{aligned}
+\]
 
 \subsection{故障软信息与 CS8}
 
-模型按故障关联的探测器汇总各帧隐变量，同时保留末帧的全局信息。局部特征、全局特征、故障嵌入、检测事件计数和故障先验共同输入输出头。输出 \(z_i=\log(q_i/(1-q_i))+r_{\theta,i}\)，其中 \(q_i\) 是电路故障先验，\(r_{\theta,i}\) 是模型学习的修正。训练目标为逐故障二元交叉熵，样本由电路故障模型在线生成，训练噪声强度为 0.003、0.004、0.005、0.006。
+\textbf{从隐变量到每个故障的软信息。} 对照下图，左路从历帧的 \(C_t\) 中挑出与当前候选故障相关的位置，汇总成 16 维局部特征。中路从末帧的 \(V_T,C_T\) 提取 16 维全局特征。右路加入故障编号、关联位置的检测事件数和故障先验，共 18 维。
 
 
-\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=.32\textheight,keepaspectratio]{figures/model_03_logits_head.pdf}\caption{输出头将多帧隐变量与故障特征合并，并行输出故障 logits。}\end{figure}
+这三路特征拼成一个 50 维向量，送入共享的小型神经网络。网络为每个候选故障输出一个标量修正，加回先验 logit 后得到 \(z\)。图里的“1”表示每个故障有一个输出。若电路模型包含 \(m\) 个故障变量，输出头就一次并行给出 \(m\) 个 logits，供后续解码使用。
 
-CS8 以 \(z_i>0\) 的硬判决为起点，沿 \(|z_i|\) 升序选择线性无关的主元列，用消元满足校验方程。它枚举全部自由位置的单翻转，以及前八个自由位置中的双翻转。对每个合法候选 \(e\)，选取 \(\sum_i e_i[\log((1-q_i)/q_i)-z_i]/2\) 最小者。若其预测的逻辑翻转 \(Le\) 与仿真记录不同，则记该帧失败。
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=.35\textheight,keepaspectratio]{figures/paper/fault_output_head.pdf}\caption{故障输出头。每个候选故障拼接一行 50 维特征，共享神经网络为每行输出一个标量。}\end{figure}
+
+\textbf{怎么训练。} 对每个输出 \(z\) 取 sigmoid 得到预测概率 \(\hat y\)。设 \(y\in\{0,1\}\) 为仿真中的真实故障标签，单个故障的二元交叉熵为
+
+
+\[
+\hat y=\sigma(z)=\frac{1}{1+\exp(-z)},\qquad
+\mathcal L_{\rm BCE}(y,\hat y)=-y\log\hat y-(1-y)\log(1-\hat y).
+\]
+
+代码直接从 logits 计算等价的交叉熵，以保持数值稳定。训练样本在四档噪声强度下在线生成。训练与验证的损失都按每个样本的预期故障数归一化。报告中的平均验证损失取四档归一化损失的平均。
+
+
+\textbf{OSD 怎样从校验方程求出恢复。} 网络先给每个故障位一个硬判决，并用 \(|z|\) 衡量对这个判决的置信度。OSD 从 \(|z|\) 较小的位置开始扫描，挑出一组线性无关的列作为主元列。列置换 \(Q\) 把主元列排在前面，其余位置称为自由位。对方程两边施加同样的初等行变换 \(P\)，可将 \(HE=S\) 写成
+
+
+\[
+(PHQ^{-1})(QE)=PS,\qquad
+\begin{bmatrix} I&A\\0&0\end{bmatrix}
+\begin{bmatrix}E_{\rm 主}\\E_{\rm 自}\end{bmatrix}
+=\begin{bmatrix}S'\\0\end{bmatrix}.
+\]
+
+这里 \(QE\) 就是重新排序后的错误向量。上半块给出 \(E_{\rm 主}=S'\oplus A E_{\rm 自}\)，其中 \(\oplus\) 表示按位异或。下半块是消元后冗余的校验行。如果固定自由位，就能算出主元位，再用 \(Q^{-1}\) 恢复原顺序。本文的 OSD0 把自由位固定为原硬判决，因此得到一个满足校验的候选。
+
+
+\textbf{CS8 怎样改进这个候选。} 自由位上的硬判决也可能出错。CS8 保留 OSD0 的候选，并尝试逐个翻转任意一个自由位，或从最不可靠的八个自由位里选两个一起翻转。每次修改自由位后，都用同一个方程重新求主元位，所以每个候选都满足校验。最后结合电路故障先验与网络输出打分，选出得分最低的恢复。评估时比较恢复与真实故障对逻辑观测量的作用。
 
 
 \FloatBarrier\section{结果}
 
-两种模型分别训练至 4000 万和 6000 万样本，按验证损失选择权重。下表给出在 \(p=0.005\) 下的大样本评估。
+BB72 和 BB144 分别训练至 4000 万和 1 亿样本，按验证损失选择权重。两种码都测试 \(p=0.003,0.004,0.005,0.006\)。BB72 的每种解码器在第 1000 次逻辑块失败时停止，图中误差棒为该停止规则下的逐点 95\% 精确区间。
 
+
+BB144 的 1 亿样本版复用报告存档中的原始测试帧和顺序。为了直接和 Tesseract short-beam 比较，每档截取两者都完成解码的共同前缀，按实际失败次数除以同一个帧数。前缀长度由 Tesseract 的原停止规则决定，图中展示同帧计数所得的点估计。
+
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=.35\textheight,keepaspectratio]{figures/paper/logical_failure.pdf}\caption{不同电路噪声下的逻辑块失败率。a，BB72（6 轮），误差棒按第 1000 次失败停止的规则计算。b，BB144（12 轮），MPT＋CS8 与 Tesseract short-beam 在逐档相同的帧上比较。SPA 指和积 BP。}\end{figure}
 
 \begin{table}[htbp]\centering\small\setlength{\tabcolsep}{1.6mm}\renewcommand{\arraystretch}{1.25}\begin{tabular}{@{}>{\centering\arraybackslash}p{28.80mm}>{\centering\arraybackslash}p{28.80mm}>{\centering\arraybackslash}p{28.80mm}>{\centering\arraybackslash}p{28.80mm}>{\centering\arraybackslash}p{28.80mm}@{}}
 \toprule
-\textbf{模型} & \textbf{测量轮数} & \textbf{测试帧} & \textbf{逻辑失败帧} & \textbf{逻辑块失败率} \\
+\textbf{噪声 \(p\)} & \textbf{BB144 同批帧数} & \textbf{MPT＋CS8} & \textbf{Tesseract short-beam} & \textbf{相对少失败} \\
 \midrule
-BB72 & 6 & 50,000 & 3,622 & 7.244\% \\
-BB144 & 12 & 45,000 & 1,058 & 2.351\% \\
+0.003 & 5,795,325 & 980（0.01691\%） & 1000（0.01726\%） & 2.0\% \\
+0.004 & 364,733 & 944（0.2588\%） & 1000（0.2742\%） & 5.6\% \\
+0.005 & 43,379 & 886（2.042\%） & 1000（2.305\%） & 11.4\% \\
+0.006 & 8,536 & 874（10.239\%） & 1000（11.715\%） & 12.6\% \\
 \bottomrule\end{tabular}\end{table}
 
-每种码另取上表中的同一批 3,000 帧作配对比较。表中每格为失败帧数和失败率。
+BB72 的循环 MPT＋CS8 在四档均得到低于所测基线的失败率。在 \(p=0.005\) 时，BB72 的 MPT＋CS8、Relay-BP 和 Tesseract short-beam 的观测失败率分别为 6.91\%、12.15\% 和 8.63\%。BB144 与 Relay-BP、两组和积 BP＋OSD 也分别在各基线解过的共同前缀上比较，四档中新版 MPT＋CS8 的观测失败率均较低。
 
 
-\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{1.6mm}\renewcommand{\arraystretch}{1.25}\begin{tabular}{@{}>{\centering\arraybackslash}p{50.13mm}>{\centering\arraybackslash}p{50.13mm}>{\centering\arraybackslash}p{50.13mm}@{}}
+Relay-BP 配置最多运行 600 个 relay sets，获得 5 个收敛解后停止。前置迭代上限为 80，每个集合最多 60 次，初始 \(\gamma=0.3\)，随机区间为 [-0.24, 0.66]，种子为 0。无有效恢复计为失败。两组 Sum-Product BP 均使用最多 30 次迭代和先验候选评分。
+
+
+\subsection{连边与循环消融}
+
+固定 BB144、12 轮测量、96 维、6 块 MPT 和 300 万训练样本，仅改变 \(\widetilde X_t\) 的计算。测试使用相同的 50,000 帧，\(p=0.005\)，CS8 采用绝对 LLR 排序与先验评分。表中的 BCE 是所选检查点在 \(p=0.005\) 的验证值。
+
+
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{1.6mm}\renewcommand{\arraystretch}{1.25}\begin{tabular}{@{}>{\centering\arraybackslash}p{36.80mm}>{\centering\arraybackslash}p{36.80mm}>{\centering\arraybackslash}p{36.80mm}>{\centering\arraybackslash}p{36.80mm}@{}}
 \toprule
-\textbf{解码器} & \textbf{BB72} & \textbf{BB144} \\
+\textbf{连边方式} & \textbf{归一化验证 BCE} & \textbf{逻辑失败帧数} & \textbf{逻辑块失败率} \\
 \midrule
-循环 MPT＋CS8 & 209（6.97\%） & 59（1.97\%） \\
-Tesseract short-beam & 257（8.57\%） & 66（2.20\%） \\
-Relay-BP & 361（12.03\%） & 105（3.50\%） \\
-Sum-Product BP＋CS60 & 390（13.00\%） & 322（10.73\%） \\
-Sum-Product BP＋CS8 & 438（14.60\%） & 327（10.90\%） \\
+无连边 & 1.61793 & 3132 & 6.264\% \\
+统一连边 & 1.51701 & 2549 & 5.098\% \\
+同类与跨类分别投影 & 1.50655 & 2510 & 5.020\% \\
 \bottomrule\end{tabular}\end{table}
 
-Relay-BP 配置最多运行 600 个 relay sets，获得 5 个收敛解后停止。前置迭代上限为 80，每个集合最多 60 次，初始 \(\gamma=0.3\)，随机区间为 [-0.24, 0.66]，种子为 0。无有效恢复计为失败。两组 Sum-Product BP 均使用最多 30 次迭代和先验候选评分。相对所测 Relay-BP 配置，BB72 和 BB144 的失败率分别下降 42.1\% 和 43.8\%。与 Tesseract short-beam 的双侧精确配对检验分别得到 \(p=4.28\times10^{-4}\) 和 \(p=0.505\)。后者的测试样本不足以分辨这两个配置的失败率差异。
+相对无连边，统一连边少失败 583 帧，失败率降低 1.166 个百分点。分类连边比统一连边再少失败 39 帧，点估计差 0.078 个百分点。这个对照只覆盖一个训练随机种子。目前的正式权重采用统一连边。
+
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=.35\textheight,keepaspectratio]{figures/paper/validation_loss.pdf}\caption{最终模型训练期间的归一化验证 BCE。a，BB72 连续记录覆盖 4000 万样本。b，BB144 虚线标出约 300 万、1000 万及 1850 万样本处的运行环境切换。从 6000 万到 1 亿样本的续训曲线使用 Ascend 910 的完整验证日志，按续训阶段分段绘制。}\end{figure}
+
+切换平台后，验证样本由新后端重新生成，前向计算设置也随平台变化，因此不同阶段的验证损失分段绘制。在 1850 万处，累计训练样本数相同，\(p=0.005\) 的验证 BCE 从 1.2550 变为 1.2713，反映了验证条件的变化。1 亿样本检查点的 \(p=0.005\) 验证 BCE 为 1.04704，四档平均为 0.92295。
+
+
+\textbf{循环消融。} 无循环组每帧以零隐状态开始。两组均读取全部 13 帧，保留统一连边和跨帧输出聚合，训练预算均为 300 万样本。评估采用相同的 50,000 个 BB144 窗口（12 轮、\(p=0.005\)）和 CS8 配置。
+
+
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{1.6mm}\renewcommand{\arraystretch}{1.25}\begin{tabular}{@{}>{\centering\arraybackslash}p{36.80mm}>{\centering\arraybackslash}p{36.80mm}>{\centering\arraybackslash}p{36.80mm}>{\centering\arraybackslash}p{36.80mm}@{}}
+\toprule
+\textbf{模型} & \textbf{归一化验证 BCE} & \textbf{逻辑失败帧数} & \textbf{逻辑块失败率} \\
+\midrule
+无循环 MPT & 1.7490 & 3713 & 7.426\% \\
+有循环 MPT & 1.5170 & 2549 & 5.098\% \\
+\bottomrule\end{tabular}\end{table}
+
+有循环组净少失败 1164 帧，失败率下降 2.328 个百分点，相对下降 31.4\%。配对窗口中有 2084 帧仅有循环组解对，920 帧仅无循环组解对。结果支持跨帧隐状态传递有助于译码。无循环组在 Ascend 910 上训练，有循环组在 RTX 5070 上训练，两组训练及验证样本的生成后端不同。
+
+
+\begin{figure}[H]\centering\includegraphics[width=\linewidth,height=.35\textheight,keepaspectratio]{figures/paper/ablation.pdf}\caption{BB144 的连边与循环消融。a，三种连边设置的逻辑块失败率。b，对应检查点在同一噪声点的归一化验证 BCE。c，有无循环状态的逻辑块失败率。失败率误差棒为各组固定 50,000 帧的逐组 95\% 精确二项区间。}\end{figure}
+
+\subsection{低噪声重加权}
+
+对源噪声 \(p_0\) 的既有样本，通过原随机种子恢复 Stim 探测器误差模型的故障向量 \(E\)，逐批核对探测事件与逻辑标签。设 \(q_j(p)\) 是目标噪声下第 \(j\) 个已对齐故障机制的概率。复用原解码失败标志，估计在降低电路噪声、保留原解码参数时的失败率。
+
+
+\[
+\widehat P_p=N^{-1}\sum_{i=1}^N I_i\exp\left(\sum_j E_{ij}\log\frac{q_j(p)}{q_j(p_0)}+(1-E_{ij})\log\frac{1-q_j(p)}{1-q_j(p_0)}\right).
+\]
+
+只使用源噪声 \(p_0=0.003\) 的既有轨迹做下表的重加权，解码条件沿用源噪声设置。目标噪声点没有生成新的测试帧。
+
+
+\begin{table}[htbp]\centering\small\setlength{\tabcolsep}{1.6mm}\renewcommand{\arraystretch}{1.25}\begin{tabular}{@{}>{\centering\arraybackslash}p{36.80mm}>{\centering\arraybackslash}p{36.80mm}>{\centering\arraybackslash}p{36.80mm}>{\centering\arraybackslash}p{36.80mm}@{}}
+\toprule
+\textbf{码} & \textbf{目标噪声} & \textbf{块失败率估计} & \textbf{失败贡献的有效样本量} \\
+\midrule
+BB72 & 0.002 & 0.106\% & 213.8 \\
+BB144 & 0.002 & \(3.82\times10^{-6}\) & 38.4 \\
+BB72 & 0.001 & \(5.0\times10^{-5}\) & 7.3 \\
+BB144 & 0.001 & \(9.56\times10^{-12}\) & 5.6 \\
+\bottomrule\end{tabular}\end{table}
+
+BB144 使用 1 亿样本版在源档的前 500 万帧，记录 834 次失败。在 \(p=0.002\) 时，四等分估计为 \(2.54\times10^{-6}\) 至 \(5.43\times10^{-6}\)。在 \(p=0.001\) 时，最大单帧贡献约 36\%，四等分估计相差约 19 倍，因此仅作探索性估计。主图展示四档噪声下的直接仿真结果。
 
 
 \FloatBarrier\section{讨论}
 
-混合评分允许模型同时影响主元选择和候选排序。固定 BB144 权重、测试帧与候选生成规则后，混合评分将 45,000 帧中的失败数从 1,177 降至 1,058。这个对照显示，同一批候选的评分规则也会改变最终逻辑失败率。
+在本研究的公开测量电路和测试序列中，BB144 的 1 亿样本版在四档噪声下均得到低于所测 Tesseract short-beam 的同帧失败率，最低噪声档的观测差距较小。硬件读出链路和控制反馈的端到端性能仍待测量。
 
 
-本报告的配对比较覆盖一套公开测量调度、一个物理噪声强度和所列基线配置。不同门调度与硬件噪声会改变探测器误差模型，需要重新评估。BB144 在 910 上以 FP32、batch 256 执行模型时，实测吞吐约 1,153 帧/秒，这个数字包含特征构建和 logits 回传。后接单线程 CS8 时测得约 60 帧/秒。批量吞吐和在线反馈延迟应分开报告。
+\FloatBarrier\enlargethispage{\baselineskip}\section*{参考文献与代码来源}
 
+\noindent 1. Bravyi 等，High-threshold and low-overhead fault-tolerant quantum memory. \href{https://www.nature.com/articles/s41586-024-07107-7}{Nature}\par
 
-\FloatBarrier\section*{参考文献与代码来源}
+\noindent 2. Blue 等，Machine Learning Decoding of Circuit-Level Noise for Bivariate Bicycle Codes. \href{https://quantum-journal.org/papers/q-2026-06-30-2149/}{Quantum} \href{https://github.com/jblue1/ml_bb_decoding}{电路实现}\par
 
-\noindent 1. Bravyi 等，High-threshold and low-overhead fault-tolerant quantum memory. \href{https://www.nature.com/articles/s41586-024-07107-7}{Nature}\par\smallskip
+\noindent 3. CrossMPT 交叉注意力实现。 \href{https://github.com/iil-postech/crossmpt}{代码}\par
 
-\noindent 2. Blue 等，Machine Learning Decoding of Circuit-Level Noise for Bivariate Bicycle Codes. \href{https://quantum-journal.org/papers/q-2026-06-30-2149/}{Quantum} \href{https://github.com/jblue1/ml_bb_decoding}{电路实现}\par\smallskip
+\noindent 4. Gidney，Stim: a fast stabilizer circuit simulator. \href{https://quantum-journal.org/papers/q-2021-07-06-497/}{Quantum}\par
 
-\noindent 3. CrossMPT 交叉注意力实现。 \href{https://github.com/iil-postech/crossmpt}{代码}\par\smallskip
-
-\noindent 4. Gidney，Stim: a fast stabilizer circuit simulator. \href{https://quantum-journal.org/papers/q-2021-07-06-497/}{Quantum}\par\smallskip
-
-\noindent 5. 本项目的模型权重、电路、测试帧和评估入口。 \href{https://github.com/user97845678641456/recurrent-mpt-qec}{GitHub}\par\smallskip
+\noindent 5. 本项目的模型权重、电路、测试帧和评估入口。 \href{https://github.com/user97845678641456/recurrent-mpt-qec}{GitHub}\par
 \end{document}

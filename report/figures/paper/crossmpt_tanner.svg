@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="89mm" height="117.48mm" viewBox="0 0 600 792">
+<defs><marker id="ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#344252"/></marker><marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#0072B2"/></marker></defs>
+<style>
+text{font:18px "Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#17232D;text-anchor:middle}
+.bold{font-weight:600}.small{font-size:16px}.left{text-anchor:start}.head{font-weight:600;text-anchor:start;font-size:21px}.blueText{fill:#0072B2}
+.ink,.blue{fill:none;stroke-width:1.7;stroke-linejoin:round}.ink{stroke:#344252}.blue{stroke:#0072B2}
+</style>
+<rect width="600" height="792" fill="white"/>
+<text x="24" y="34" class="head">a　单个 CrossMPT 块</text><rect x="90" y="52" width="420" height="34" rx="6" fill="white" stroke="#344252"/><text x="300" y="75" class="bold">下一 MPT 块</text><g transform="translate(0 62)">
+<text x="157" y="327" class="bold">V</text><text x="443" y="327" class="bold">C</text>
+<path d="M157 307 V258" class="ink" marker-end="url(#ink)"/><path d="M443 307 V116" class="ink" marker-end="url(#ink)"/>
+<path d="M443 281 H306 Q296 281 296 271 V234 H267" class="blue" marker-end="url(#blue)"/>
+<text x="356" y="273" class="small blueText">C 提供 K、V</text>
+<rect x="48" y="191" width="218" height="66" rx="8" fill="#EAF4FA" stroke="#0072B2"/><text x="157" y="217" class="bold">① 更新左路 V</text><text x="157" y="241" class="small">掩码交叉注意力 → FFN</text>
+<path d="M157 191 V24" class="ink" marker-end="url(#ink)"/><text x="181" y="65" class="bold">V⁺</text>
+<path d="M157 145 H294 Q304 145 304 135 V93 H333" class="blue" marker-end="url(#blue)"/>
+<text x="227" y="137" class="small blueText">V⁺ 提供 K、V</text>
+<rect x="334" y="50" width="218" height="66" rx="8" fill="#EAF4FA" stroke="#0072B2"/><text x="443" y="76" class="bold">② 更新右路 C</text><text x="443" y="100" class="small">掩码交叉注意力 → FFN</text>
+<path d="M443 50 V24" class="ink" marker-end="url(#ink)"/><text x="467" y="46" class="bold">C⁺</text>
+<text x="27" y="358" class="small left">两次更新共享块参数；各自以本路隐变量作为查询。</text>
+<text x="24" y="408" class="head">b　Tanner 图定义注意力可见范围</text>
+<text x="135" y="443" class="small">校验节点</text><text x="446" y="443" class="small">对应的校验矩阵 H</text>
+<path d="M67 484 L42 551" class="ink" /><path d="M67 484 L116 551" class="blue" /><path d="M204 484 L116 551" class="ink" /><path d="M204 484 L226 551" class="ink" />
+<rect x="54" y="458" width="26" height="26" rx="2" stroke="#344252" fill="#fff"/><text x="67" y="476" class="small">c₁</text><rect x="191" y="458" width="26" height="26" rx="2" stroke="#344252" fill="#fff"/><text x="204" y="476" class="small">c₂</text>
+<circle cx="42" cy="564" r="15" stroke="#344252" fill="#fff"/><text x="42" y="569" class="small">v₁</text><circle cx="116" cy="564" r="15" stroke="#344252" fill="#fff"/><text x="116" y="569" class="small">v₂</text><circle cx="226" cy="564" r="15" stroke="#344252" fill="#fff"/><text x="226" y="569" class="small">v₃</text>
+<text x="135" y="608" class="small">变量节点</text>
+<rect x="425" y="488" width="40" height="35" fill="#EAF4FA"/>
+<path d="M373 485 h-9 v77 h9 M515 485 h9 v77 h-9" class="ink" />
+<text x="397" y="477" class="small">v₁</text><text x="397" y="513" class="">1</text><text x="397" y="550" class="">0</text><text x="445" y="477" class="small">v₂</text><text x="445" y="513" class="bold blueText">1</text><text x="445" y="550" class="">1</text><text x="493" y="477" class="small">v₃</text><text x="493" y="513" class="">0</text><text x="493" y="550" class="">1</text>
+<text x="345" y="513" class="small">c₁</text><text x="345" y="550" class="small">c₂</text>
+<text x="446" y="608" class="small">Hᵢⱼ = 1 ⇔ cᵢ 与 vⱼ 相连</text>
+<path d="M24 628 H576" stroke="#85939F" stroke-width="0.8"/>
+<text x="27" y="657" class="bold left">M = 1 − H（C 查询 V），反向使用 Mᵀ</text>
+<text x="27" y="685" class="small left">掩码为 1 时屏蔽对应注意力分数；为 0 时允许沿边交互。</text>
+<text x="27" y="711" class="small left">实际模型将两类 CSS 校验矩阵按行堆叠后构造掩码。</text>
+</g></svg>

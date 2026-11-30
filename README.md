@@ -5,10 +5,10 @@
 | 模型 | 训练样本 | 测试逻辑块失败率，p=0.005 |
 | --- | ---: | ---: |
 | [BB72](checkpoints/bb72_r6.pt) | 4000 万 | 7.244%（3,622 / 50,000） |
-| [BB144](checkpoints/bb144.pt) | 6000 万 | 2.351%（1,058 / 45,000） |
+| [BB144](checkpoints/bb144.pt) | 1 亿 | 2.042%（886 / 43,379） |
 
 - [技术报告 PDF](output/pdf/recurrent_mpt_qec_technical_report.pdf)
-- [同帧基线对照原始计数](results/final_p005.json)
+- [BB144 四档噪声同帧对照](results/figure_data/bb144_100m_report.json)
 - [电路和上游代码来源](THIRD_PARTY.md)
 
 ## 复现
@@ -22,6 +22,13 @@ qec-mpt evaluate --code bb72_r6 --device cuda
 qec-mpt evaluate --code bb144 --device cuda
 ```
 
-默认评估对照表中的 3,000 帧（从零基下标 5000 开始）。BB72 大样本评估用 `--start 0 --shots 50000`，BB144 用 `--start 5000 --shots 45000`。逐帧对照结果在 `results/*_paired.npz`。换噪声强度时可使用 `--dataset fresh --noise 0.004` 重新采样。
+默认评估仓库内的 3,000 个存档窗口（从零基下标 5000 开始）。BB72 表中结果使用 `--start 0 --shots 50000`。BB144 表中结果来自报告用于和 Tesseract 对比的 43,379 个同帧窗口，完整计数见上方链接。换噪声强度时可使用 `--dataset fresh --noise 0.004` 重新采样。
 
-用 XeLaTeX 重建报告时运行 `python scripts/build_report_pdf.py`。
+## 重建论文图与技术报告
+
+```bash
+python scripts/figures/generate.py
+python scripts/build_report_pdf.py
+```
+
+第一条命令从 [实验记录](results/figure_data/README.md) 生成 PDF、SVG 和 600 DPI PNG，输出到 [report/figures/paper](report/figures/paper)。第二条命令用 XeLaTeX 将矢量图编入技术报告。作图样式和算法标记集中在 [scripts/figures](scripts/figures)。

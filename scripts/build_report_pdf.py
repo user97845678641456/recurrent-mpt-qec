@@ -53,7 +53,7 @@ def convert(source):
             out.append('\n'.join(block));i+=1;continue
         if line.startswith('## '):
             heading=re.sub(r'^\d+\s+','',line[3:]);command=r'\section*' if heading in ['摘要','参考文献与代码来源'] else r'\section'
-            out.append(r'\FloatBarrier'+(r'\Needspace{70mm}' if heading=='结论' else '')+command+'{'+inline(heading)+'}');i+=1;continue
+            out.append(r'\FloatBarrier'+(r'\enlargethispage{\baselineskip}' if heading=='参考文献与代码来源' else '')+(r'\Needspace{70mm}' if heading=='结论' else '')+command+'{'+inline(heading)+'}');i+=1;continue
         if line.startswith('### '):
             heading=re.sub(r'^\d+\.\d+\s+','',line[4:]);out.append(r'\subsection{'+inline(heading)+'}');i+=1;continue
         if line.startswith('|'):
@@ -68,16 +68,27 @@ def convert(source):
             placement='H' if any('BP+CS8' in v for v in rows[0]) else 'htbp'
             out.append(r'\begin{table}['+placement+r']\centering\small\setlength{\tabcolsep}{1.6mm}\renewcommand{\arraystretch}{1.25}\begin{tabular}{'+columns+'}\n'+r'\toprule'+'\n'+head+'\n'+r'\midrule'+'\n'+'\n'.join(' & '.join(inline(v) for v in row)+r' \\' for row in rows[1:])+'\n'+r'\bottomrule\end{tabular}\end{table}')
             continue
-        image=re.fullmatch(r'!\[([^\]]*)\]\(([^)]+)\)',line)
+        image=re.fullmatch(r'!\[([^\]]*)\]\(([^)]+)\)(?:\s+!\[\]\(([^)]+)\))?',line)
         if image:
+            if image.group(3):
+                paths = (Path(image.group(2)), Path(image.group(3)))
+                panels = r'\hfill'.join(
+                    r'\includegraphics[width=.485\linewidth]{'+path.as_posix()+r'}'
+                    for path in paths
+                )
+                out.append(r'\begin{figure}[H]\centering'+panels+r'\caption{'
+                           +inline(image.group(1))+r'}\end{figure}')
+                i+=1;continue
             # Use vector figures where available.
             path=REPORT/image.group(2);vector=path.with_suffix('.pdf')
             path=vector if vector.exists() else path
-            placement='H' if path.name.startswith('model_') else 'htbp'
-            out.append(r'\begin{figure}['+placement+r']\centering\includegraphics[width=\linewidth,height=.32\textheight,keepaspectratio]{'+path.relative_to(REPORT).as_posix()+r'}\caption{'+inline(image.group(1))+'}'+r'\end{figure}')
+            placement='H' if path.parent.name == 'paper' else 'htbp'
+            width='89mm' if path.stem in ('syndrome_history', 'architecture_vertical_preview', 'crossmpt_tanner') else r'\linewidth'
+            height = '.49' if path.stem in ('architecture_vertical_preview', 'crossmpt_tanner') else '.35'
+            out.append(r'\begin{figure}['+placement+r']\centering\includegraphics[width='+width+r',height='+height+r'\textheight,keepaspectratio]{'+path.relative_to(REPORT).as_posix()+r'}\caption{'+inline(image.group(1))+'}'+r'\end{figure}')
             i+=1;continue
         if re.match(r'^\d+\. ',line):
-            out.append(r'\noindent '+inline(line)+r'\par\smallskip');i+=1;continue
+            out.append(r'\noindent '+inline(line)+r'\par');i+=1;continue
         para=[line];i+=1
         while i<len(lines) and lines[i].strip() and not re.match(r'^(#|\||!\[|\\\[)',lines[i].strip()):para.append(lines[i].strip());i+=1
         text=' '.join(para)
@@ -102,7 +113,7 @@ PREAMBLE=r'''\documentclass[UTF8,a4paper,zihao=-4,fontset=fandol]{ctexart}
 {\LARGE\bfseries 面向多轮含噪测量的循环交叉注意力\\[0.25em]与有序统计融合量子纠错解码}\par
 \vspace{0.7em}{\large 钟路安}\par
 西安交通大学数学与统计学院\par
-\vspace{0.35em}{\small AI for Science 项目技术报告\quad 2026年11月26日}
+\vspace{0.35em}{\small AI for Science 项目技术报告\quad 2026年11月28日}
 \par\vspace{0.4em}{\small 项目代码：\url{https://github.com/user97845678641456/recurrent-mpt-qec}}
 \end{center}
 \vspace{0.5em}

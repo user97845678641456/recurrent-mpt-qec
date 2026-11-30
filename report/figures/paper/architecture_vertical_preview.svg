@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="89mm" height="117.105263mm" viewBox="0 0 570 750">
+<defs><marker id="ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#344252"/></marker><marker id="blue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#0072B2"/></marker><marker id="green" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#007F60"/></marker></defs>
+<style>
+text{font-family:"Microsoft YaHei","Noto Sans CJK SC",sans-serif;fill:#17232D;text-anchor:middle;font-size:17px}
+.box{font-size:18px;font-weight:600}.small{font-size:14px}.note{font-size:13px}.blueText{fill:#0072B2}.greenText{fill:#007F60}
+.ink,.blue,.green{fill:none;stroke-width:1.65;stroke-linejoin:round}.ink{stroke:#344252}.blue{stroke:#0072B2}.green{stroke:#007F60}
+</style>
+<rect width="570" height="750" fill="#fff"/>
+<path d="M285 679 V659" class="ink" marker-end="url(#ink)"/>
+<path d="M285 599 V575" class="ink" marker-end="url(#ink)"/>
+<path d="M285 517 V483" class="ink" marker-end="url(#ink)"/>
+<path d="M285 419 V382" class="ink" marker-end="url(#ink)"/>
+<path d="M285 342 V268" class="ink" marker-end="url(#ink)"/>
+<path d="M285 208 V170" class="ink" marker-end="url(#ink)"/>
+<path d="M285 110 V79" class="ink" marker-end="url(#ink)"/>
+<path d="M383 362 H468 Q482 362 482 376 V533 Q482 546 469 546 H401" class="blue" marker-end="url(#blue)"/>
+<path d="M187 362 H100 Q86 362 86 348 V252 Q86 238 100 238 H171" class="green" marker-end="url(#green)"/>
+
+<text x="285" y="62" class="box">所有故障的 logits</text>
+<rect x="171" y="110" width="228" height="60" rx="10" fill="#EAF4FA" stroke="#0072B2"/><text x="285" y="135" class="box">故障输出头</text><text x="285" y="156" class="small">拼接特征 · MLP 50 → 32 → 1</text>
+<rect x="171" y="208" width="228" height="60" rx="10" fill="#EBF5F0" stroke="#007F60"/><text x="285" y="233" class="box">按故障汇总特征</text><text x="285" y="254" class="small">局部特征 + 末帧全局特征</text>
+<text x="285" y="304" class="note">末帧 (V₁₂, C₁₂)</text>
+<rect x="171" y="342" width="228" height="40" rx="7" fill="#fff" stroke="#344252"/><text x="285" y="368" class="box">隐变量 (Vₜ, Cₜ)</text>
+<rect x="171" y="419" width="228" height="64" rx="10" fill="#EAF4FA" stroke="#0072B2"/><text x="285" y="444" class="box">CrossMPT</text><text x="285" y="465" class="small">6 块 · 4 头 · 跨帧共享参数</text>
+<rect x="171" y="517" width="228" height="58" rx="10" fill="#fff" stroke="#344252"/><text x="285" y="542" class="box">组装两路输入</text><text x="285" y="563" class="small">将当前帧特征加到 C 路</text>
+<rect x="171" y="599" width="228" height="60" rx="10" fill="#fff" stroke="#344252"/><text x="285" y="624" class="box">输入嵌入</text><text x="285" y="645" class="small">4 → 96 维 · 共同故障连边</text>
+<text x="285" y="702" class="box">当前帧检测事件 dₜ</text>
+<text x="285" y="726" class="note">BB144 · t = 0, …, 12</text>
+<text x="87" y="213" class="greenText small">收集历帧 Cₜ</text>
+
+<rect x="431" y="395" width="103" height="67" fill="white"/>
+<text x="482" y="418" class="blueText box">×12</text>
+<text x="482" y="441" class="blueText note">传回 (Vₜ, Cₜ)</text>
+<text x="482" y="497" class="note">第 0 帧用零状态</text>
+<path d="M103 546 H169" class="ink" marker-end="url(#ink)"/>
+<text x="104" y="534" class="note">噪声条件 p</text>
+</svg>

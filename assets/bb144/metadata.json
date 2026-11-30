@@ -35,10 +35,10 @@
   },
   "training_loss": "fault_BCE_only",
   "initialization": "from scratch, then full-state continuation",
-  "training_samples": 60000000,
-  "selected_samples": 60000000,
+  "training_samples": 100000000,
+  "selected_samples": 100000000,
   "width": 96,
   "depth": 6,
   "fault_neighbors": true,
-  "checkpoint_sha256": "ced530e93c1661a0ebda484f5899dd5c532327b525378345a8f1effce4cc5073"
+  "checkpoint_sha256": "6f15db08becea37d46d5e19e66551c1417ae484ba60d36c8a372b52e2aa84fc4"
 }
