@@ -5,7 +5,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
-from .data import CODES, POINTS, matrices, sample_dem, test_data
+from .data import CODES, HGP225_POINTS, POINTS, matrices, sample_dem, test_data
 
 
 def init_decoder(code, p):
@@ -38,8 +38,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
     evaluate = sub.add_parser("evaluate")
-    evaluate.add_argument("--code", choices=CODES, required=True)
-    evaluate.add_argument("--noise", type=float, choices=POINTS, default=.005)
+    evaluate.add_argument("--code", choices=(*CODES, "hgp52"), required=True)
+    evaluate.add_argument("--noise", type=float, choices=sorted(set(POINTS + HGP225_POINTS)), default=.005)
     evaluate.add_argument("--device", default="cpu")
     evaluate.add_argument("--dataset", choices=("report", "fresh"), default="report")
     evaluate.add_argument("--start", type=int, default=5000)
@@ -73,6 +73,11 @@ def main():
         return
     if args.workers < 1 or args.batch < 1 or args.shots < 1 or args.start < 0:
         parser.error("Require positive workers, batch and shots, and nonnegative start")
+    allowed_noise = HGP225_POINTS if args.code == "hgp52" else POINTS
+    if args.noise not in allowed_noise:
+        parser.error("Unsupported noise strength for the selected code")
+    if args.code == "hgp52" and args.dataset == "report":
+        parser.error("HGP52 evaluation requires --dataset fresh")
     if args.dataset == "report" and args.noise != .005:
         parser.error("The archived benchmark uses p=.005. Use --dataset fresh for other noise strengths.")
 

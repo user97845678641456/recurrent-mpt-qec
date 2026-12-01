@@ -10,23 +10,42 @@ from .utils import dem_matrices,x_circuit,keys
 
 ROOT=Path(__file__).resolve().parents[2]
 POINTS=(.003,.004,.005,.006)
+HGP225_POINTS=(.0005,.001,.002,.003)
 CODES=('bb72_r6','bb144')
 
 @lru_cache(maxsize=12)
 def matrices(code,p=.003):
-    if code not in CODES or (p not in POINTS and (code,p)!=('bb144',.0055)):raise ValueError('Unsupported code or noise strength')
+    allowed = HGP225_POINTS if code in ('hgp52','hgp225') else POINTS
+    if code not in (*CODES,'hgp52','hgp100','hgp225') or (p not in allowed and (code,p)!=('bb144',.0055)):raise ValueError('Unsupported code or noise strength')
     folder=ROOT/'assets'/code;meta=json.loads((folder/'metadata.json').read_text())
     a=np.load(folder/'code_matrices.npz');n=meta['n']
     b=SimpleNamespace(**{k:a[k] for k in a.files},n_half=n//2)
     c=stim.Circuit.from_file(folder/f'circuit_{p:.4f}.stim')
-    hf,lf,pf=dem_matrices(c);h,l,q=dem_matrices(x_circuit(c,n))
-    rows=np.arange(c.num_detectors).reshape(meta['rounds']+1,n)[:,n//2:].ravel()
+    checks=meta.get('checks_per_frame',n)
+    frame_slots = np.asarray(meta.get('detector_frame_slots', range(c.num_detectors)))
+    rows = np.flatnonzero(frame_slots % checks >= checks//2)
+    if 'detector_frame_slots' in meta:
+        projected = stim.Circuit()
+        selected = set(rows)
+        index = 0
+        for op in c:
+            if op.name == 'DETECTOR':
+                if index in selected:
+                    projected.append(op)
+                index += 1
+            else:
+                projected.append(op)
+        if index != len(frame_slots):
+            raise ValueError("Detector index mapping does not match the circuit")
+    else:
+        projected = x_circuit(c,checks)
+    hf,lf,pf=dem_matrices(c);h,l,q=dem_matrices(projected)
     lookup={k:i for i,k in enumerate(keys(h,l))};projected=keys(hf[rows],lf)
     mapping=np.array([lookup.get(k,-1) for k in projected],dtype=np.int32)
     assert all(k==((),()) for k,j in zip(projected,mapping) if j<0)
     ok=mapping>=0;merged=-np.expm1(np.bincount(mapping[ok],weights=np.log1p(-2*pf[ok]),minlength=len(q)))/2
     assert np.allclose(merged,q,rtol=1e-10,atol=1e-12)
-    return dict(b=b,c=c,meta=meta,hf=hf,lf=lf,pf=pf,h=h,l=l,q=q,rows=rows,mapping=mapping)
+    return dict(b=b,c=c,meta=meta,hf=hf,lf=lf,pf=pf,h=h,l=l,q=q,rows=rows,mapping=mapping,frame_slots=frame_slots)
 
 def test_data(code, p):
     with np.load(ROOT / "data" / "report_test" / code / f"test_{p:.4f}.npz") as inputs:

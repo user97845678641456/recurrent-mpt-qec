@@ -1,0 +1,50 @@
+{
+  "0.001": {
+    "shots": 30000,
+    "failures": 117,
+    "comparisons": {
+      "10m": {
+        "failures": 122,
+        "win": 16,
+        "loss": 11,
+        "p_value": 0.44206833839416504
+      },
+      "relay": {
+        "failures": 201,
+        "win": 118,
+        "loss": 34,
+        "p_value": 4.623806648239508e-12
+      },
+      "tesseract_short": {
+        "failures": 187,
+        "win": 107,
+        "loss": 37,
+        "p_value": 4.444353010344193e-09
+      }
+    }
+  },
+  "0.003": {
+    "shots": 30000,
+    "failures": 2007,
+    "comparisons": {
+      "10m": {
+        "failures": 2069,
+        "win": 225,
+        "loss": 163,
+        "p_value": 0.0019184806081679554
+      },
+      "relay": {
+        "failures": 2651,
+        "win": 1165,
+        "loss": 521,
+        "p_value": 1.211162780864713e-56
+      },
+      "tesseract_short": {
+        "failures": 2342,
+        "win": 877,
+        "loss": 542,
+        "p_value": 5.205215826570026e-19
+      }
+    }
+  }
+}

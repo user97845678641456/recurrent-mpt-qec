@@ -39,8 +39,19 @@ def keys(h,l,offset=0):
     h=h.tocsc();l=l.tocsc()
     return [(tuple((h.indices[h.indptr[j]:h.indptr[j+1]]+offset).tolist()),tuple(l.indices[l.indptr[j]:l.indptr[j+1]].tolist())) for j in range(h.shape[1])]
 
-def gpu_features(det,rounds,n):
-    ev=det.reshape(-1,rounds+1,n).float();valid=torch.ones_like(ev);final=torch.zeros_like(ev);final[:,-1]=1
+def gpu_features(det,rounds,n,slots=None):
+    if slots is None:
+        ev=det.reshape(-1,rounds+1,n).float()
+        valid=torch.ones_like(ev)
+    else:
+        index=torch.as_tensor(slots,device=det.device)
+        padded=torch.zeros((len(det),(rounds+1)*n),device=det.device)
+        valid=torch.zeros_like(padded)
+        padded[:,index]=det.float()
+        valid[:,index]=1
+        ev=padded.reshape(-1,rounds+1,n)
+        valid=valid.reshape_as(ev)
+    final=torch.zeros_like(ev);final[:,-1]=1
     return torch.stack((ev.cumsum(1)%2,ev,valid,final),-1)
 
 def sparse_tensor(a):

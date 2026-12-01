@@ -1,4 +1,4 @@
-﻿# 循环 MPT＋CS8 的 BB 码量子纠错解码
+# 循环 MPT＋CS8 的 BB 码量子纠错解码
 
 本仓库提供 BB72（6 轮，4 块 MPT）与 BB144（12 轮，6 块 MPT）的最终模型。两者均使用 96 维隐变量、共同故障连边，以及按绝对 LLR 排序的混合评分 CS8。
 
@@ -23,6 +23,14 @@ qec-mpt evaluate --code bb144 --device cuda
 ```
 
 默认评估仓库内的 3,000 个存档窗口（从零基下标 5000 开始）。BB72 表中结果使用 `--start 0 --shots 50000`。BB144 表中结果来自报告用于和 Tesseract 对比的 43,379 个同帧窗口，完整计数见上方链接。换噪声强度时可使用 `--dataset fresh --noise 0.004` 重新采样。
+
+## HGP52
+
+[2000 万样本模型](checkpoints/hgp52.pt)使用 4 块循环 MPT、96 维隐状态和 QUITS 八层 CNOT 调度。四轮带噪测量后，`p=0.001` 和 `p=0.003` 的逻辑帧失败率分别为 0.390% 和 6.690%。[逐帧配对统计](results/hgp52_20m_paired.json)包含 1000 万模型、Relay-BP 和 Tesseract short-beam 的对照。
+
+```bash
+qec-mpt evaluate --code hgp52 --device cuda --dataset fresh --noise 0.001 --shots 30000 --seed 401134
+```
 
 ## 重建论文图与技术报告
 
