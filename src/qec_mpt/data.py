@@ -1,4 +1,4 @@
-﻿"""Load committed circuits and the exact report fault vocabulary."""
+"""Load committed circuits and the exact report fault vocabulary."""
 from functools import lru_cache
 from pathlib import Path
 from types import SimpleNamespace
@@ -15,8 +15,8 @@ CODES=('bb72_r6','bb144')
 
 @lru_cache(maxsize=12)
 def matrices(code,p=.003):
-    allowed = HGP225_POINTS if code in ('hgp52','hgp225') else POINTS
-    if code not in (*CODES,'hgp52','hgp100','hgp225') or (p not in allowed and (code,p)!=('bb144',.0055)):raise ValueError('Unsupported code or noise strength')
+    allowed = HGP225_POINTS if code in ('hgp52','hgp65','hgp225') else POINTS
+    if code not in (*CODES,'hgp52','hgp65','hgp225') or (p not in allowed and (code,p) not in {('bb144',.0055), ('hgp65',.0015), ('hgp52',.0015)}):raise ValueError('Unsupported code or noise strength')
     folder=ROOT/'assets'/code;meta=json.loads((folder/'metadata.json').read_text())
     a=np.load(folder/'code_matrices.npz');n=meta['n']
     b=SimpleNamespace(**{k:a[k] for k in a.files},n_half=n//2)

@@ -132,7 +132,7 @@ def fault_parameters(parameters):
     """Drop only known historical auxiliary-head keys; strict loading follows."""
     return {k:v for k,v in parameters.items() if k not in ('support','query') and not k.startswith(('read.','qnorm.','head.'))}
 
-FINAL_DEPTH = {"bb72_r6": 4, "bb144": 6, "hgp52": 4, "hgp100": 2, "hgp225": 8}
+FINAL_DEPTH = {"bb72_r6": 4, "bb144": 6, "hgp52": 4, "hgp65": 4, "hgp225": 8}
 
 
 def load_model(code, device="cpu", checkpoint_path=None):

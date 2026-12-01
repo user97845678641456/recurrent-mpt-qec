@@ -11,6 +11,10 @@
 | `bb144_100m_report.json` | 1 亿样本检查点对报告存档逐批重放所得的失败计数 | BB144 逐档同帧比较 |
 | `bb144_100m_validation.json` | Ascend 910 续训日志的 400 条逐次验证记录 | 补齐 BB144 训练损失曲线至 1 亿样本 |
 | `bb144_100m_reweight.json` | 对 1 亿样本版在源噪声的前 500 万帧做重加权的结果 | 低噪声探索性估计及有效样本量 |
+| `hgp_noise_sweep.json` | HGP52、HGP65 的 2000 万样本权重。同点同帧对照，记录各点分母、失败计数和配对检验 | HGP 双面板失败率曲线 |
+| `bb144_100m_all_decoder_prefix.json` | 1 亿样本权重及四种基线的逐帧存档，在每个噪声点截取五种解码器均完成的共同前缀 | BB144 主图 |
+| `bb_confidence_retention.json` | 最终 BB 权重在 p=0.005 下各 5000 帧，按每帧绝对 LLR 排序累计的故障硬判决错误计数 | 高置信度故障位诊断 |
+| `bb_hgp_decoder_tradeoff.json` | RTX 5070 与 Ryzen 9 9950X 的同帧本地端到端计时及失败计数 | BB144 与 HGP52 的速度–准确率对照 |
 
 ### 区间与图注
 

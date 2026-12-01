@@ -1,0 +1,116 @@
+{
+  "bb144": {
+    "code": "bb144",
+    "p": 0.003,
+    "shots": 60000,
+    "seed": 401134,
+    "cpu_workers": 32,
+    "mpt_batch": 256,
+    "checkpoint_sha256": "6f15db08becea37d46d5e19e66551c1417ae484ba60d36c8a372b52e2aa84fc4",
+    "decoders": {
+      "mpt_osd0": {
+        "seconds": 110.14693719986826,
+        "failures": 94,
+        "microseconds_per_frame": 1835.782286664471,
+        "failure_rate": 0.0015666666666666667
+      },
+      "mpt_cs8": {
+        "seconds": 129.60092659993097,
+        "failures": 8,
+        "microseconds_per_frame": 2160.0154433321827,
+        "failure_rate": 0.00013333333333333334
+      },
+      "bp_cs8": {
+        "seconds": 87.04690569988452,
+        "failures": 217,
+        "microseconds_per_frame": 1450.781761664742,
+        "failure_rate": 0.0036166666666666665
+      },
+      "bp_cs60": {
+        "seconds": 84.82873800001107,
+        "failures": 209,
+        "microseconds_per_frame": 1413.8123000001845,
+        "failure_rate": 0.0034833333333333335
+      },
+      "relay_bp": {
+        "seconds": 68.56264739995822,
+        "failures": 26,
+        "microseconds_per_frame": 1142.7107899993036,
+        "failure_rate": 0.0004333333333333333
+      },
+      "tesseract": {
+        "seconds": 159.00981777799825,
+        "failures": 14,
+        "errors": 0,
+        "preset": "tesseract-short-beam",
+        "version": "0.1.1.dev20261117025421",
+        "microseconds_per_frame": 2650.163629633304,
+        "failure_rate": 0.00023333333333333333
+      }
+    },
+    "tesseract_workers": 32,
+    "tesseract_visible_cpus": 32,
+    "mpt_vs_tesseract": {
+      "only_mpt_correct": 9,
+      "only_tesseract_correct": 3,
+      "paired_p": 0.14599609375
+    }
+  },
+  "hgp52": {
+    "code": "hgp52",
+    "p": 0.001,
+    "shots": 30000,
+    "seed": 401134,
+    "cpu_workers": 32,
+    "mpt_batch": 256,
+    "checkpoint_sha256": "b82b4beecc4980aac379d92af38447ef7bdd74eb339bf8da39e69a712cdbaeea",
+    "decoders": {
+      "mpt_osd0": {
+        "seconds": 3.671588300028816,
+        "failures": 141,
+        "microseconds_per_frame": 122.3862766676272,
+        "failure_rate": 0.0047
+      },
+      "mpt_cs8": {
+        "seconds": 3.765847200062126,
+        "failures": 117,
+        "microseconds_per_frame": 125.52824000207086,
+        "failure_rate": 0.0039
+      },
+      "bp_cs8": {
+        "seconds": 4.872550900094211,
+        "failures": 248,
+        "microseconds_per_frame": 162.4183633364737,
+        "failure_rate": 0.008266666666666667
+      },
+      "bp_cs60": {
+        "seconds": 5.116735500050709,
+        "failures": 221,
+        "microseconds_per_frame": 170.5578500016903,
+        "failure_rate": 0.007366666666666666
+      },
+      "relay_bp": {
+        "seconds": 4.34233279991895,
+        "failures": 201,
+        "microseconds_per_frame": 144.744426663965,
+        "failure_rate": 0.0067
+      },
+      "tesseract": {
+        "seconds": 0.7021983529994031,
+        "failures": 187,
+        "errors": 0,
+        "preset": "tesseract-short-beam",
+        "version": "0.1.1.dev20261117025421",
+        "microseconds_per_frame": 23.406611766646773,
+        "failure_rate": 0.006233333333333333
+      }
+    },
+    "tesseract_workers": 32,
+    "tesseract_visible_cpus": 32,
+    "mpt_vs_tesseract": {
+      "only_mpt_correct": 107,
+      "only_tesseract_correct": 37,
+      "paired_p": 4.444353010344193e-09
+    }
+  }
+}

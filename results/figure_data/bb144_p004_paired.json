@@ -1,0 +1,31 @@
+{
+  "protocol": {
+    "shots": 100000,
+    "p": 0.004,
+    "seed": 72343621,
+    "noisy_rounds": 12,
+    "plan": "fixed frame count; two-sided exact McNemar",
+    "checkpoint_sha256": "6f15db08becea37d46d5e19e66551c1417ae484ba60d36c8a372b52e2aa84fc4"
+  },
+  "archived_short": {
+    "n00": 34904,
+    "n01": 70,
+    "n10": 82,
+    "n11": 28
+  },
+  "archived_long": {
+    "n00": 363062,
+    "n01": 727,
+    "n10": 671,
+    "n11": 273
+  },
+  "fixed": {
+    "n00": 99553,
+    "n01": 200,
+    "n10": 186,
+    "n11": 61
+  },
+  "exact_mcnemar_p": 0.5082264976820784,
+  "tesseract_version": "0.1.1.dev20261117025421",
+  "tesseract_preset": "tesseract-short-beam"
+}

@@ -1,0 +1,8 @@
+{
+  "code": "bb144",
+  "source": "report/technical_report.md, Discussion, published point estimates",
+  "measurements": [
+    {"stage": "mpt_inference", "device": "Ascend 910", "condition": "FP32, batch 256", "frames_per_second": 1153},
+    {"stage": "cs8", "device": "Ryzen 9 9950X", "condition": "32 threads, 2048 windows", "frames_per_second": 2202}
+  ]
+}

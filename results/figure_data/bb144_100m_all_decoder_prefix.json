@@ -1,0 +1,45 @@
+{
+  "checkpoint_sha256": "6f15db08becea37d46d5e19e66551c1417ae484ba60d36c8a372b52e2aa84fc4",
+  "noise_points": {
+    "0.003": {
+      "frames": 293499,
+      "failures": {
+        "mpt": 45,
+        "relay_bp": 105,
+        "spa_cs8": 1000,
+        "spa_cs60": 955,
+        "tesseract": 61
+      }
+    },
+    "0.004": {
+      "frames": 35084,
+      "failures": {
+        "mpt": 110,
+        "relay_bp": 159,
+        "spa_cs8": 1000,
+        "spa_cs60": 990,
+        "tesseract": 98
+      }
+    },
+    "0.005": {
+      "frames": 8593,
+      "failures": {
+        "mpt": 178,
+        "relay_bp": 294,
+        "spa_cs8": 1000,
+        "spa_cs60": 981,
+        "tesseract": 203
+      }
+    },
+    "0.006": {
+      "frames": 3013,
+      "failures": {
+        "mpt": 328,
+        "relay_bp": 524,
+        "spa_cs8": 1000,
+        "spa_cs60": 995,
+        "tesseract": 341
+      }
+    }
+  }
+}

@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="183mm" height="61mm" viewBox="0 0 732 244">
+  <title>Sum-product belief propagation on a Tanner graph</title>
+  <desc>Variable-to-check messages use the prior and incoming messages other than the destination. Check-to-variable messages use the observed parity and incoming messages other than the destination.</desc>
+  <defs>
+    <marker id="blue" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#0072B2"/></marker>
+    <marker id="green" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L8,4 L0,8 Z" fill="#009E73"/></marker>
+    <g id="variable-graph" fill="white" stroke="#333" stroke-width="1.5">
+      <path d="M85 87L184 144M202 72L202 134M319 87L220 144" fill="none" stroke="#adb6be"/>
+      <rect x="44" y="55" width="42" height="42" rx="3"/>
+      <rect x="181" y="31" width="42" height="42" rx="3"/>
+      <rect x="318" y="55" width="42" height="42" rx="3"/>
+      <circle cx="202" cy="155" r="21"/>
+    </g>
+    <g id="graph" fill="white" stroke="#333" stroke-width="1.5">
+      <path d="M82 86L174 144M202 72L202 132M322 86L230 144" fill="none" stroke="#adb6be"/>
+      <circle cx="65" cy="76" r="21"/><circle cx="202" cy="52" r="21"/><circle cx="339" cy="76" r="21"/>
+      <rect x="181" y="134" width="42" height="42" rx="3"/>
+    </g>
+  </defs>
+  <path fill="white" d="M0 0h732v244H0z"/>
+  <g font-family="Arial, sans-serif" font-size="14" fill="#222">
+    <text x="16" y="20" font-weight="bold">a · Variable → check</text>
+    <text x="380" y="20" font-weight="bold">b · Check → variable</text>
+    <g transform="translate(-19 12)">
+      <use href="#variable-graph"/>
+      <g text-anchor="middle"><text x="65" y="81">c₁</text><text x="202" y="57">c₂</text><text x="339" y="81">c₃</text><text x="202" y="160">vᵢ</text></g>
+      <path d="M86 92L173 145M318 92L231 145" stroke="#009E73" fill="none" stroke-width="2.4" marker-end="url(#green)"/>
+      <path d="M202 129L202 78" stroke="#0072B2" stroke-width="2.4" marker-end="url(#blue)"/>
+      <path d="M166 155L178 155" stroke="#009E73" stroke-width="2.4" marker-end="url(#green)"/>
+      <text x="160" y="159" text-anchor="end">prior LLR</text>
+      <text x="202" y="213" text-anchor="middle">Add the prior and messages from c₁ and c₃.</text>
+    </g>
+    <g transform="translate(346 12)">
+      <use href="#graph"/>
+      <g text-anchor="middle"><text x="65" y="81">v₁</text><text x="202" y="57">vᵢ</text><text x="339" y="81">v₃</text><text x="202" y="160">cₐ</text></g>
+      <path d="M86 92L173 145M318 92L231 145" stroke="#009E73" fill="none" stroke-width="2.4" marker-end="url(#green)"/>
+      <path d="M202 129L202 78" stroke="#0072B2" stroke-width="2.4" marker-end="url(#blue)"/>
+      <path d="M166 155L178 155" stroke="#009E73" stroke-width="2.4" marker-end="url(#green)"/>
+      <text x="160" y="159" text-anchor="end">observed parity</text>
+      <text x="202" y="213" text-anchor="middle">Combine the other variables with the parity.</text>
+    </g>
+  </g>
+</svg>

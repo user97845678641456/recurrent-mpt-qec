@@ -100,7 +100,7 @@ PREAMBLE=r'''\documentclass[UTF8,a4paper,zihao=-4,fontset=fandol]{ctexart}
 \usepackage{amsmath,amssymb,bm,graphicx,booktabs,longtable,array}
 \usepackage{placeins,float,fancyhdr,xcolor,hyperref,microtype,needspace}
 \definecolor{accent}{HTML}{194D68}
-\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,pdftitle={循环MPT与CS8融合的BB码量子纠错解码技术报告},pdfauthor={钟路安}}
+\hypersetup{colorlinks=true,linkcolor=accent,urlcolor=accent,pdftitle={循环MPT与CS8融合的量子LDPC纠错解码技术报告},pdfauthor={钟路安}}
 \setlength{\parindent}{2em}\setlength{\parskip}{0.2em}
 \linespread{1.11}\setlength{\emergencystretch}{3em}
 \ctexset{section={format=\Large\bfseries\color{accent}},subsection={format=\large\bfseries}}

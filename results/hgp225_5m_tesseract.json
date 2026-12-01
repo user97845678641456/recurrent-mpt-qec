@@ -1,0 +1,24 @@
+{
+  "0.001": {
+    "shots": 10000,
+    "n00": 9994,
+    "n01": 3,
+    "n10": 2,
+    "n11": 1,
+    "mpt_failures": 3,
+    "tesseract_failures": 4,
+    "tesseract_runtime_errors": 0,
+    "paired_p": 1.0
+  },
+  "0.002": {
+    "shots": 10000,
+    "n00": 9914,
+    "n01": 49,
+    "n10": 21,
+    "n11": 16,
+    "mpt_failures": 37,
+    "tesseract_failures": 65,
+    "tesseract_runtime_errors": 0,
+    "paired_p": 0.001093244972968613
+  }
+}

@@ -1,0 +1,154 @@
+{
+  "hgp52": [
+    {
+      "p": 0.0005,
+      "shots": 60000,
+      "seed": 401134,
+      "training_samples": 20000000,
+      "noisy_rounds": 4,
+      "failures": {
+        "mpt": 56,
+        "tesseract": 94,
+        "relay_bp": 107
+      },
+      "paired_p": {
+        "tesseract": 3.2317126198897614e-05,
+        "relay_bp": 7.245373680789231e-08
+      },
+      "source": "output/hgp52-depth4-width96-20m/paired-0.0005",
+      "relay_invalid": 0,
+      "tesseract_runtime_errors": 0
+    },
+    {
+      "p": 0.001,
+      "shots": 30000,
+      "seed": 401134,
+      "training_samples": 20000000,
+      "noisy_rounds": 4,
+      "failures": {
+        "mpt": 117,
+        "tesseract": 187,
+        "relay_bp": 201
+      },
+      "paired_p": {
+        "tesseract": 4.444353010344193e-09,
+        "relay_bp": 4.623806648239508e-12
+      },
+      "source": "output/hgp52-depth4-width96-20m/paired_comparison.json"
+    },
+    {
+      "p": 0.0015,
+      "shots": 60000,
+      "seed": 401134,
+      "training_samples": 20000000,
+      "noisy_rounds": 4,
+      "failures": {
+        "mpt": 656,
+        "tesseract": 929,
+        "relay_bp": 1044
+      },
+      "paired_p": {
+        "tesseract": 8.032349974081418e-28,
+        "relay_bp": 5.2316921089357576e-51
+      },
+      "source": "output/hgp52-depth4-width96-20m/paired-0.0015",
+      "relay_invalid": 1,
+      "tesseract_runtime_errors": 0
+    },
+    {
+      "p": 0.002,
+      "shots": 60000,
+      "seed": 401134,
+      "training_samples": 20000000,
+      "noisy_rounds": 4,
+      "failures": {
+        "mpt": 1399,
+        "tesseract": 1797,
+        "relay_bp": 2026
+      },
+      "paired_p": {
+        "tesseract": 9.466591029592333e-31,
+        "relay_bp": 8.670309882316563e-67
+      },
+      "source": "output/hgp52-depth4-width96-20m/paired-0.002",
+      "relay_invalid": 1,
+      "tesseract_runtime_errors": 0
+    }
+  ],
+  "hgp65": [
+    {
+      "p": 0.0005,
+      "shots": 60000,
+      "seed": 401134,
+      "training_samples": 20000000,
+      "noisy_rounds": 4,
+      "failures": {
+        "mpt": 189,
+        "tesseract": 285,
+        "relay_bp": 304
+      },
+      "paired_p": {
+        "tesseract": 5.579489274474128e-12,
+        "relay_bp": 2.1183782164722226e-15
+      },
+      "source": "output/hgp65-depth4-width96-20m/paired-0.0005",
+      "relay_invalid": 0,
+      "tesseract_runtime_errors": 0
+    },
+    {
+      "p": 0.001,
+      "shots": 30000,
+      "seed": 401134,
+      "training_samples": 20000000,
+      "noisy_rounds": 4,
+      "failures": {
+        "mpt": 408,
+        "tesseract": 567,
+        "relay_bp": 578
+      },
+      "paired_p": {
+        "tesseract": 1.7273167409457066e-16,
+        "relay_bp": 3.329683498598395e-18
+      },
+      "source": "output/hgp65-depth4-width96-20m/paired_comparison.json"
+    },
+    {
+      "p": 0.0015,
+      "shots": 60000,
+      "seed": 401134,
+      "training_samples": 20000000,
+      "noisy_rounds": 4,
+      "failures": {
+        "mpt": 2241,
+        "tesseract": 2704,
+        "relay_bp": 2847
+      },
+      "paired_p": {
+        "tesseract": 6.4410576913257275e-31,
+        "relay_bp": 2.2337205948265112e-49
+      },
+      "source": "output/hgp65-depth4-width96-20m/paired-0.0015",
+      "relay_invalid": 0,
+      "tesseract_runtime_errors": 0
+    },
+    {
+      "p": 0.002,
+      "shots": 60000,
+      "seed": 401134,
+      "training_samples": 20000000,
+      "noisy_rounds": 4,
+      "failures": {
+        "mpt": 4078,
+        "tesseract": 4869,
+        "relay_bp": 5193
+      },
+      "paired_p": {
+        "tesseract": 8.507642421249414e-54,
+        "relay_bp": 1.62546862815352e-98
+      },
+      "source": "output/hgp65-depth4-width96-20m/paired-0.002",
+      "relay_invalid": 0,
+      "tesseract_runtime_errors": 0
+    }
+  ]
+}

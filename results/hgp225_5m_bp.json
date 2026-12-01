@@ -1,0 +1,26 @@
+{
+  "0.001": {
+    "shots": 10000,
+    "mpt_failures": 3,
+    "bp_failures": 40,
+    "only_mpt_correct": 39,
+    "only_bp_correct": 2,
+    "paired_p": 7.839844329282641e-10,
+    "mpt_exact_95_ci": [
+      6.187148574832521e-05,
+      0.0008764745225646691
+    ]
+  },
+  "0.002": {
+    "shots": 10000,
+    "mpt_failures": 37,
+    "bp_failures": 306,
+    "only_mpt_correct": 289,
+    "only_bp_correct": 20,
+    "paired_p": 2.843618454504052e-62,
+    "mpt_exact_95_ci": [
+      0.002606439007958165,
+      0.005096391252834182
+    ]
+  }
+}

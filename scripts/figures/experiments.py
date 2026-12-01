@@ -50,11 +50,10 @@ def noise_sweep(sweep, comparison):
     fig, axes = subplots(DOUBLE, 77, 1, 2, sharey=True)
     for ax, (code, title), letter in zip(axes, CODES.items(), "ab"):
         if code == "bb144":
-            paired = sorted((float(p), row["common_prefix"]["tesseract"])
-                            for p, row in comparison["noise_points"].items())
+            paired = sorted((float(p), row) for p, row in comparison["noise_points"].items())
             x = 100 * np.array([p for p, _ in paired])
-            for key, field in (("mpt", "new_failures"), ("tesseract", "baseline_failures")):
-                ax.plot(x, [row[field] / row["frames"] for _, row in paired], **encoding(key))
+            for key in METHODS:
+                ax.plot(x, [row["failures"][key] / row["frames"] for _, row in paired], **encoding(key))
             ax.set(yscale="log", xticks=x, xlabel="Circuit noise parameter $p$ (%)")
             ax.yaxis.set_major_locator(LogLocator(base=10))
             panel(ax, letter, title)

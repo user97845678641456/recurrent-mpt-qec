@@ -24,12 +24,18 @@ qec-mpt evaluate --code bb144 --device cuda
 
 默认评估仓库内的 3,000 个存档窗口（从零基下标 5000 开始）。BB72 表中结果使用 `--start 0 --shots 50000`。BB144 表中结果来自报告用于和 Tesseract 对比的 43,379 个同帧窗口，完整计数见上方链接。换噪声强度时可使用 `--dataset fresh --noise 0.004` 重新采样。
 
-## HGP52
+## HGP 模型
 
-[2000 万样本模型](checkpoints/hgp52.pt)使用 4 块循环 MPT、96 维隐状态和 QUITS 八层 CNOT 调度。四轮带噪测量后，`p=0.001` 和 `p=0.003` 的逻辑帧失败率分别为 0.390% 和 6.690%。[逐帧配对统计](results/hgp52_20m_paired.json)包含 1000 万模型、Relay-BP 和 Tesseract short-beam 的对照。
+| 权重 | 训练样本 | 带噪测量轮数 |
+| --- | ---: | ---: |
+| [HGP52](checkpoints/hgp52.pt) | 2000 万 | 4 |
+| [HGP65](checkpoints/hgp65.pt) | 2000 万 | 4 |
+| [HGP225](checkpoints/hgp225.pt) | 500 万 | 12 |
+
+[HGP52 与 HGP65 四档噪声对照](results/figure_data/hgp_noise_sweep.json) · [HGP225 同帧对照](results/hgp225_5m_tesseract.json)
 
 ```bash
-qec-mpt evaluate --code hgp52 --device cuda --dataset fresh --noise 0.001 --shots 30000 --seed 401134
+qec-mpt evaluate --code hgp65 --device cuda --dataset fresh --noise 0.001 --shots 30000 --seed 401134
 ```
 
 ## 重建论文图与技术报告
