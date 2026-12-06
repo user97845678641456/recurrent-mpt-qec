@@ -4,7 +4,7 @@ from pathlib import Path
 
 import diagrams
 import experiments
-from hgp import hgp_noise_sweep
+from hgp import hgp225_noise_sweep, hgp_noise_sweep
 from confidence import confidence_retention
 from tradeoff import decoder_tradeoff
 from style import activate, save
@@ -32,6 +32,9 @@ def main():
     hgp_data = args.data_dir / "hgp_noise_sweep.json"
     if hgp_data.is_file():
         figures["hgp_noise_sweep"] = lambda: hgp_noise_sweep(hgp_data)
+    hgp225_data = args.data_dir / "hgp225_noise_sweep.json"
+    if hgp225_data.is_file():
+        figures["hgp225_noise_sweep"] = lambda: hgp225_noise_sweep(hgp225_data)
     confidence_data = args.data_dir / "bb_confidence_retention.json"
     if confidence_data.is_file():
         figures["bb_confidence_retention"] = lambda: confidence_retention(confidence_data)

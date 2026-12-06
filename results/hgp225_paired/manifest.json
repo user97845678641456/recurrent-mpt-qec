@@ -1,0 +1,73 @@
+{
+  "columns": [
+    "mpt_cs8_failed",
+    "tesseract_failed",
+    "tesseract_runtime_error"
+  ],
+  "batches": [
+    {
+      "key": "hgp225-0.001",
+      "p": 0.001,
+      "seed": 401134,
+      "shots": 10000,
+      "tesseract_version": "0.1.1.dev20261117025421",
+      "tesseract_preset": "tesseract-short-beam"
+    },
+    {
+      "key": "hgp225-0.0015-401135",
+      "p": 0.0015,
+      "seed": 401135,
+      "shots": 10000,
+      "tesseract_version": "0.1.1.dev20261117025421",
+      "tesseract_preset": "tesseract-short-beam"
+    },
+    {
+      "key": "hgp225-0.0015-401136",
+      "p": 0.0015,
+      "seed": 401136,
+      "shots": 10000,
+      "tesseract_version": "0.1.1.dev20261117025421",
+      "tesseract_preset": "tesseract-short-beam"
+    },
+    {
+      "key": "hgp225-0.0015-401137",
+      "p": 0.0015,
+      "seed": 401137,
+      "shots": 10000,
+      "tesseract_version": "0.1.1.dev20261117025421",
+      "tesseract_preset": "tesseract-short-beam"
+    },
+    {
+      "key": "hgp225-0.002",
+      "p": 0.002,
+      "seed": 401134,
+      "shots": 10000,
+      "tesseract_version": "0.1.1.dev20261117025421",
+      "tesseract_preset": "tesseract-short-beam"
+    },
+    {
+      "key": "hgp225-0.0025-401135",
+      "p": 0.0025,
+      "seed": 401135,
+      "shots": 10000,
+      "tesseract_version": "0.1.1.dev20261117025421",
+      "tesseract_preset": "tesseract-short-beam"
+    },
+    {
+      "key": "hgp225-0.0025-401136",
+      "p": 0.0025,
+      "seed": 401136,
+      "shots": 10000,
+      "tesseract_version": "0.1.1.dev20261117025421",
+      "tesseract_preset": "tesseract-short-beam"
+    },
+    {
+      "key": "hgp225-0.0025-401137",
+      "p": 0.0025,
+      "seed": 401137,
+      "shots": 10000,
+      "tesseract_version": "0.1.1.dev20261117025421",
+      "tesseract_preset": "tesseract-short-beam"
+    }
+  ]
+}

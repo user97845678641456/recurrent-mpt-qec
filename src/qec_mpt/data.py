@@ -12,11 +12,17 @@ ROOT=Path(__file__).resolve().parents[2]
 POINTS=(.003,.004,.005,.006)
 HGP225_POINTS=(.0005,.001,.002,.003)
 CODES=('bb72_r6','bb144')
+EXTRA_EVAL_POINTS = {
+    "bb144": (.0055,),
+    "hgp52": (.0015,),
+    "hgp65": (.0015,),
+    "hgp225": (.0015, .0025),
+}
 
 @lru_cache(maxsize=12)
 def matrices(code,p=.003):
     allowed = HGP225_POINTS if code in ('hgp52','hgp65','hgp225') else POINTS
-    if code not in (*CODES,'hgp52','hgp65','hgp225') or (p not in allowed and (code,p) not in {('bb144',.0055), ('hgp65',.0015), ('hgp52',.0015)}):raise ValueError('Unsupported code or noise strength')
+    if code not in (*CODES,'hgp52','hgp65','hgp225') or (p not in allowed and p not in EXTRA_EVAL_POINTS.get(code, ())):raise ValueError('Unsupported code or noise strength')
     folder=ROOT/'assets'/code;meta=json.loads((folder/'metadata.json').read_text())
     a=np.load(folder/'code_matrices.npz');n=meta['n']
     b=SimpleNamespace(**{k:a[k] for k in a.files},n_half=n//2)

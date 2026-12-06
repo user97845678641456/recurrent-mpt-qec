@@ -15,6 +15,7 @@
 | `bb144_100m_all_decoder_prefix.json` | 1 亿样本权重及四种基线的逐帧存档，在每个噪声点截取五种解码器均完成的共同前缀 | BB144 主图 |
 | `bb_confidence_retention.json` | 最终 BB 权重在 p=0.005 下各 5000 帧，按每帧绝对 LLR 排序累计的故障硬判决错误计数 | 高置信度故障位诊断 |
 | `bb_hgp_decoder_tradeoff.json` | RTX 5070 与 Ryzen 9 9950X 的同帧本地端到端计时及失败计数 | BB144 与 HGP52 的速度–准确率对照 |
+| `hgp225_noise_sweep.json` | [HGP225 逐帧标记与批次清单](../hgp225_paired/README.md) | 四档同帧失败率曲线与配对统计 |
 
 ### 区间与图注
 

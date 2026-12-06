@@ -32,7 +32,7 @@ qec-mpt evaluate --code bb144 --device cuda
 | [HGP65](checkpoints/hgp65.pt) | 2000 万 | 4 |
 | [HGP225](checkpoints/hgp225.pt) | 500 万 | 12 |
 
-[HGP52 与 HGP65 四档噪声对照](results/figure_data/hgp_noise_sweep.json) · [HGP225 同帧对照](results/hgp225_5m_tesseract.json)
+[HGP52 与 HGP65 四档噪声对照](results/figure_data/hgp_noise_sweep.json) · [HGP225 四档同帧对照](results/figure_data/hgp225_noise_sweep.json) · [逐帧标记与复现说明](results/hgp225_paired/README.md)
 
 ```bash
 qec-mpt evaluate --code hgp65 --device cuda --dataset fresh --noise 0.001 --shots 30000 --seed 401134

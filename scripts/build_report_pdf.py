@@ -121,10 +121,7 @@ PREAMBLE=r'''\documentclass[UTF8,a4paper,zihao=-4,fontset=fandol]{ctexart}
 
 def main():
     OUT.mkdir(parents=True,exist_ok=True);BUILD.mkdir(parents=True,exist_ok=True)
-    text=(REPORT/'technical_report.md').read_text(encoding='utf-8-sig')
-    source=PREAMBLE+convert(text)+'\n\\end{document}\n'
-    # The full report is distributed alongside its vector figure assets.
-    tex=REPORT/'technical_report.tex';tex.write_text(source,encoding='utf-8')
+    tex = REPORT / 'technical_report.tex'
     for _ in range(2):
         proc=subprocess.run(['xelatex','-interaction=nonstopmode','-halt-on-error','-file-line-error','-output-directory='+str(BUILD),str(tex)],cwd=REPORT,capture_output=True,text=True,encoding='utf-8',errors='replace')
         (BUILD/'console.log').write_text(proc.stdout,encoding='utf-8')

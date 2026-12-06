@@ -5,7 +5,7 @@ from concurrent.futures import ProcessPoolExecutor
 
 import numpy as np
 
-from .data import CODES, HGP225_POINTS, POINTS, matrices, sample_dem, test_data
+from .data import CODES, EXTRA_EVAL_POINTS, HGP225_POINTS, POINTS, matrices, sample_dem, test_data
 
 
 def init_decoder(code, p):
@@ -39,7 +39,7 @@ def main():
     sub = parser.add_subparsers(dest="command", required=True)
     evaluate = sub.add_parser("evaluate")
     evaluate.add_argument("--code", choices=(*CODES, "hgp52", "hgp65", "hgp225"), required=True)
-    evaluate.add_argument("--noise", type=float, choices=sorted(set(POINTS + HGP225_POINTS + (.0015,))), default=.005)
+    evaluate.add_argument("--noise", type=float, choices=sorted({*POINTS, *HGP225_POINTS, *(p for points in EXTRA_EVAL_POINTS.values() for p in points)}), default=.005)
     evaluate.add_argument("--device", default="cpu")
     evaluate.add_argument("--dataset", choices=("report", "fresh"), default="report")
     evaluate.add_argument("--start", type=int, default=5000)
@@ -74,7 +74,7 @@ def main():
     if args.workers < 1 or args.batch < 1 or args.shots < 1 or args.start < 0:
         parser.error("Require positive workers, batch and shots, and nonnegative start")
     allowed_noise = HGP225_POINTS if args.code in ("hgp52", "hgp65", "hgp225") else POINTS
-    if args.noise not in allowed_noise and not (args.code in ("hgp52", "hgp65") and args.noise == .0015):
+    if args.noise not in allowed_noise and args.noise not in EXTRA_EVAL_POINTS.get(args.code, ()):
         parser.error("Unsupported noise strength for the selected code")
     if args.code in ("hgp52", "hgp65", "hgp225") and args.dataset == "report":
         parser.error("HGP evaluation requires --dataset fresh")

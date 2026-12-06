@@ -1,0 +1,138 @@
+[
+  {
+    "p": 0.001,
+    "shots": 10000,
+    "n00": 9994,
+    "n01": 3,
+    "n10": 2,
+    "n11": 1,
+    "tesseract_runtime_errors": 0,
+    "repeats": [
+      {
+        "seed": 401134,
+        "shots": 10000,
+        "n00": 9994,
+        "n01": 3,
+        "n10": 2,
+        "n11": 1,
+        "tesseract_runtime_errors": 0
+      }
+    ],
+    "failures": {
+      "mpt": 3,
+      "tesseract": 4
+    },
+    "paired_p": 1.0
+  },
+  {
+    "p": 0.0015,
+    "shots": 30000,
+    "n00": 29912,
+    "n01": 46,
+    "n10": 23,
+    "n11": 19,
+    "tesseract_runtime_errors": 0,
+    "repeats": [
+      {
+        "seed": 401135,
+        "shots": 10000,
+        "n00": 9969,
+        "n01": 17,
+        "n10": 9,
+        "n11": 5,
+        "tesseract_runtime_errors": 0
+      },
+      {
+        "seed": 401136,
+        "shots": 10000,
+        "n00": 9960,
+        "n01": 22,
+        "n10": 9,
+        "n11": 9,
+        "tesseract_runtime_errors": 0
+      },
+      {
+        "seed": 401137,
+        "shots": 10000,
+        "n00": 9983,
+        "n01": 7,
+        "n10": 5,
+        "n11": 5,
+        "tesseract_runtime_errors": 0
+      }
+    ],
+    "failures": {
+      "mpt": 42,
+      "tesseract": 65
+    },
+    "paired_p": 0.007620521855025698
+  },
+  {
+    "p": 0.002,
+    "shots": 10000,
+    "n00": 9914,
+    "n01": 49,
+    "n10": 21,
+    "n11": 16,
+    "tesseract_runtime_errors": 0,
+    "repeats": [
+      {
+        "seed": 401134,
+        "shots": 10000,
+        "n00": 9914,
+        "n01": 49,
+        "n10": 21,
+        "n11": 16,
+        "tesseract_runtime_errors": 0
+      }
+    ],
+    "failures": {
+      "mpt": 37,
+      "tesseract": 65
+    },
+    "paired_p": 0.001093244972968613
+  },
+  {
+    "p": 0.0025,
+    "shots": 30000,
+    "n00": 29090,
+    "n01": 504,
+    "n10": 234,
+    "n11": 172,
+    "tesseract_runtime_errors": 0,
+    "repeats": [
+      {
+        "seed": 401135,
+        "shots": 10000,
+        "n00": 9709,
+        "n01": 159,
+        "n10": 78,
+        "n11": 54,
+        "tesseract_runtime_errors": 0
+      },
+      {
+        "seed": 401136,
+        "shots": 10000,
+        "n00": 9703,
+        "n01": 166,
+        "n10": 76,
+        "n11": 55,
+        "tesseract_runtime_errors": 0
+      },
+      {
+        "seed": 401137,
+        "shots": 10000,
+        "n00": 9678,
+        "n01": 179,
+        "n10": 80,
+        "n11": 63,
+        "tesseract_runtime_errors": 0
+      }
+    ],
+    "failures": {
+      "mpt": 406,
+      "tesseract": 676
+    },
+    "paired_p": 1.295018001924879e-23
+  }
+]
