@@ -1,0 +1,53 @@
+{
+  "code": "BB144",
+  "rounds": 12,
+  "gf_use_complementary": false,
+  "models": [
+    "96x6 100M",
+    "96x8 frozen base +3M",
+    "128x6 100M"
+  ],
+  "search": "CS8 per model and on mean logits; shared final scoring",
+  "paired_counts": [
+    {
+      "p": 0.003,
+      "frames": 1000000,
+      "ensemble_failures": 109,
+      "gf_failures": 228,
+      "both_failed": 33,
+      "ensemble_only_failed": 76,
+      "gf_only_failed": 195,
+      "both_succeeded": 999696
+    },
+    {
+      "p": 0.004,
+      "frames": 42000,
+      "ensemble_failures": 74,
+      "gf_failures": 107,
+      "both_failed": 22,
+      "ensemble_only_failed": 52,
+      "gf_only_failed": 85,
+      "both_succeeded": 41841
+    },
+    {
+      "p": 0.005,
+      "frames": 42000,
+      "ensemble_failures": 589,
+      "gf_failures": 658,
+      "both_failed": 238,
+      "ensemble_only_failed": 351,
+      "gf_only_failed": 420,
+      "both_succeeded": 40991
+    },
+    {
+      "p": 0.006,
+      "frames": 42000,
+      "ensemble_failures": 3352,
+      "gf_failures": 2888,
+      "both_failed": 1559,
+      "ensemble_only_failed": 1793,
+      "gf_only_failed": 1329,
+      "both_succeeded": 37319
+    }
+  ]
+}

@@ -1,3 +1,5 @@
+> 本页保留早期实验记录。最新结果及模型版本请查阅[专业版 PDF](../output/pdf/recurrent_mpt_qec_technical_report.pdf) 或 [TeX 源稿](technical_report.tex)。
+
 # 循环交叉注意力与有序统计译码在量子 LDPC 存储中的应用
 
 ## 摘要
